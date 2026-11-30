@@ -13,13 +13,22 @@ class AppRoutes {
   static const login = '/login';
   static const register = '/register';
   static const dashboard = '/dashboard';
+  static String initialRoute({
+    required bool hasAccount,
+    required bool isSignedIn,
+  }) {
+    if (isSignedIn) return dashboard;
+    return hasAccount ? login : welcome;
+  }
 
   static final Map<String, WidgetBuilder> routes = {
     welcome: (_) => const HomePage(),
     login: (_) => const LoginPage(),
     register: (_) => const RegisterPage(),
-    dashboard: (_) => AuthStore.currentUser == null
-        ? const HomePage()
-        : UserHomePage(user: AuthStore.currentUser!),
+    dashboard:
+        (_) =>
+            AuthStore.currentUser == null
+                ? const HomePage()
+                : UserHomePage(user: AuthStore.currentUser!),
   };
 }

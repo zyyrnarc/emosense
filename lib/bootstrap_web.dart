@@ -5,6 +5,11 @@ import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'app.dart';
+import 'core/app_settings.dart';
+import 'core/routers/app_routers.dart';
+import 'data/stores/auth_store.dart';
+
 const Color _blue = Color(0xFF2563EB);
 const String _historyKey = 'web_scan_history_v1';
 const String _profileNameKey = 'web_profile_name';
@@ -13,8 +18,16 @@ const String _themeKey = 'web_theme';
 Future<void> start() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  final prefs = await SharedPreferences.getInstance();
-  runApp(EmoSenseWebApp(prefs: prefs));
+  await AuthStore.initialize();
+  await AppSettings.instance.load();
+  runApp(
+    EmoSenseApp(
+      initialRoute: AppRoutes.initialRoute(
+        hasAccount: AuthStore.hasUsers,
+        isSignedIn: AuthStore.currentUser != null,
+      ),
+    ),
+  );
 }
 
 class EmoSenseWebApp extends StatefulWidget {
@@ -133,26 +146,33 @@ class _EmoSenseWebAppState extends State<EmoSenseWebApp> {
       title: 'EmoSense',
       debugShowCheckedModeBanner: false,
       themeMode: _theme,
-      theme: ThemeData(
-        colorSchemeSeed: _blue,
-        useMaterial3: true,
-      ),
+      theme: ThemeData(colorSchemeSeed: _blue, useMaterial3: true),
       darkTheme: ThemeData(
         colorSchemeSeed: _blue,
         brightness: Brightness.dark,
         useMaterial3: true,
       ),
+      routes: Map.fromEntries(
+        AppRoutes.routes.entries.where(
+          (entry) => entry.key != AppRoutes.welcome,
+        ),
+      ),
       home: Scaffold(
         appBar: AppBar(
           title: const Text('EmoSense'),
           actions: [
+            Builder(
+              builder:
+                  (context) => TextButton(
+                    onPressed:
+                        () => Navigator.pushNamed(context, AppRoutes.login),
+                    child: const Text('Login Pengguna'),
+                  ),
+            ),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 18),
               child: Center(
-                child: Text(
-                  _name.text,
-                  overflow: TextOverflow.ellipsis,
-                ),
+                child: Text(_name.text, overflow: TextOverflow.ellipsis),
               ),
             ),
           ],
@@ -160,10 +180,7 @@ class _EmoSenseWebAppState extends State<EmoSenseWebApp> {
         body: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 900),
-            child: IndexedStack(
-              index: _tab,
-              children: pages,
-            ),
+            child: IndexedStack(index: _tab, children: pages),
           ),
         ),
         bottomNavigationBar: NavigationBar(
@@ -176,14 +193,8 @@ class _EmoSenseWebAppState extends State<EmoSenseWebApp> {
               icon: Icon(Icons.camera_alt),
               label: 'Pindai',
             ),
-            NavigationDestination(
-              icon: Icon(Icons.history),
-              label: 'Riwayat',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.person),
-              label: 'Profil',
-            ),
+            NavigationDestination(icon: Icon(Icons.history), label: 'Riwayat'),
+            NavigationDestination(icon: Icon(Icons.person), label: 'Profil'),
             NavigationDestination(
               icon: Icon(Icons.settings),
               label: 'Pengaturan',
@@ -309,16 +320,12 @@ class _WebScanPageState extends State<_WebScanPage> {
 
       final request = http.MultipartRequest('POST', _apiUri())
         ..files.add(
-          http.MultipartFile.fromBytes(
-            'file',
-            bytes,
-            filename: 'scan.jpg',
-          ),
+          http.MultipartFile.fromBytes('file', bytes, filename: 'scan.jpg'),
         );
 
-      final streamedResponse = await request
-          .send()
-          .timeout(const Duration(seconds: 30));
+      final streamedResponse = await request.send().timeout(
+        const Duration(seconds: 30),
+      );
 
       final responseBody = await streamedResponse.stream.bytesToString();
 
@@ -339,7 +346,9 @@ class _WebScanPageState extends State<_WebScanPage> {
 
       if (streamedResponse.statusCode != 200) {
         throw Exception(
-          body['detail'] ?? body['message'] ?? 'Server mengembalikan HTTP ${streamedResponse.statusCode}.',
+          body['detail'] ??
+              body['message'] ??
+              'Server mengembalikan HTTP ${streamedResponse.statusCode}.',
         );
       }
 
@@ -351,9 +360,7 @@ class _WebScanPageState extends State<_WebScanPage> {
 
       final emotionValue = body['emotion'] ?? body['label'];
       if (emotionValue == null || emotionValue.toString().trim().isEmpty) {
-        throw const FormatException(
-          'Server tidak mengirimkan hasil emosi.',
-        );
+        throw const FormatException('Server tidak mengirimkan hasil emosi.');
       }
 
       final emotion = emotionValue.toString();
@@ -361,17 +368,14 @@ class _WebScanPageState extends State<_WebScanPage> {
       final confidenceRaw =
           rawConfidence is num ? rawConfidence.toDouble() : 0.0;
 
-      final confidence = confidenceRaw <= 1
-          ? confidenceRaw * 100
-          : confidenceRaw;
+      final confidence =
+          confidenceRaw <= 1 ? confidenceRaw * 100 : confidenceRaw;
 
       await widget.onResult(emotion, confidence);
 
       if (!mounted) return;
 
-      _notify(
-        'Hasil: $emotion (${confidence.round()}%).',
-      );
+      _notify('Hasil: $emotion (${confidence.round()}%).');
     } catch (error) {
       if (!mounted) return;
 
@@ -388,9 +392,7 @@ class _WebScanPageState extends State<_WebScanPage> {
 
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(content: Text(text)),
-      );
+      ..showSnackBar(SnackBar(content: Text(text)));
   }
 
   @override
@@ -407,9 +409,7 @@ class _WebScanPageState extends State<_WebScanPage> {
             style: Theme.of(context).textTheme.headlineSmall,
           ),
           const SizedBox(height: 6),
-          const Text(
-            'Izinkan browser menggunakan kamera untuk memulai.',
-          ),
+          const Text('Izinkan browser menggunakan kamera untuk memulai.'),
           const SizedBox(height: 20),
           Expanded(
             child: ClipRRect(
@@ -417,62 +417,59 @@ class _WebScanPageState extends State<_WebScanPage> {
               child: ColoredBox(
                 color: Colors.black,
                 child: Center(
-                  child: _opening
-                      ? const CircularProgressIndicator()
-                      : _error != null
+                  child:
+                      _opening
+                          ? const CircularProgressIndicator()
+                          : _error != null
                           ? Padding(
-                              padding: const EdgeInsets.all(24),
-                              child: Column(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  const Icon(
-                                    Icons.no_photography,
-                                    color: Colors.white,
-                                    size: 48,
-                                  ),
-                                  const SizedBox(height: 12),
-                                  Text(
-                                    _error!,
-                                    textAlign: TextAlign.center,
-                                    style: const TextStyle(
-                                      color: Colors.white,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 12),
-                                  FilledButton(
-                                    onPressed: _openCamera,
-                                    child: const Text('Coba lagi'),
-                                  ),
-                                ],
-                              ),
-                            )
-                          : camera != null && camera.value.isInitialized
-                              ? CameraPreview(camera)
-                              : const Text(
-                                  'Kamera belum tersedia.',
-                                  style: TextStyle(color: Colors.white),
+                            padding: const EdgeInsets.all(24),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const Icon(
+                                  Icons.no_photography,
+                                  color: Colors.white,
+                                  size: 48,
                                 ),
+                                const SizedBox(height: 12),
+                                Text(
+                                  _error!,
+                                  textAlign: TextAlign.center,
+                                  style: const TextStyle(color: Colors.white),
+                                ),
+                                const SizedBox(height: 12),
+                                FilledButton(
+                                  onPressed: _openCamera,
+                                  child: const Text('Coba lagi'),
+                                ),
+                              ],
+                            ),
+                          )
+                          : camera != null && camera.value.isInitialized
+                          ? CameraPreview(camera)
+                          : const Text(
+                            'Kamera belum tersedia.',
+                            style: TextStyle(color: Colors.white),
+                          ),
                 ),
               ),
             ),
           ),
           const SizedBox(height: 16),
           FilledButton.icon(
-            onPressed: camera == null ||
-                    !camera.value.isInitialized ||
-                    _scanning
-                ? null
-                : _scan,
-            icon: _scanning
-                ? const SizedBox(
-                    width: 18,
-                    height: 18,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  )
-                : const Icon(Icons.face_retouching_natural),
-            label: Text(
-              _scanning ? 'Menganalisis...' : 'Ambil & Analisis',
-            ),
+            onPressed:
+                camera == null || !camera.value.isInitialized || _scanning
+                    ? null
+                    : _scan,
+            icon:
+                _scanning
+                    ? const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                    : const Icon(Icons.face_retouching_natural),
+            label: Text(_scanning ? 'Menganalisis...' : 'Ambil & Analisis'),
           ),
           const SizedBox(height: 8),
           const Text(
@@ -486,10 +483,7 @@ class _WebScanPageState extends State<_WebScanPage> {
 }
 
 class _WebHistoryPage extends StatelessWidget {
-  const _WebHistoryPage({
-    required this.items,
-    required this.onClear,
-  });
+  const _WebHistoryPage({required this.items, required this.onClear});
 
   final List<Map<String, dynamic>> items;
   final VoidCallback onClear;
@@ -519,9 +513,7 @@ class _WebHistoryPage extends StatelessWidget {
           const SizedBox(height: 12),
           if (items.isEmpty)
             const Expanded(
-              child: Center(
-                child: Text('Belum ada riwayat pemindaian.'),
-              ),
+              child: Center(child: Text('Belum ada riwayat pemindaian.')),
             )
           else
             Expanded(
@@ -530,18 +522,14 @@ class _WebHistoryPage extends StatelessWidget {
                 separatorBuilder: (_, __) => const SizedBox(height: 8),
                 itemBuilder: (context, index) {
                   final item = items[index];
-                  final time =
-                      DateTime.tryParse('${item['time']}')?.toLocal();
+                  final time = DateTime.tryParse('${item['time']}')?.toLocal();
                   final rawConfidence = item['confidence'];
-                  final confidence = rawConfidence is num
-                      ? rawConfidence.toDouble()
-                      : 0.0;
+                  final confidence =
+                      rawConfidence is num ? rawConfidence.toDouble() : 0.0;
 
                   return Card(
                     child: ListTile(
-                      leading: const CircleAvatar(
-                        child: Icon(Icons.mood),
-                      ),
+                      leading: const CircleAvatar(child: Icon(Icons.mood)),
                       title: Text('${item['emotion'] ?? 'Tidak diketahui'}'),
                       subtitle: Text(
                         time?.toString() ?? 'Waktu tidak tersedia',
@@ -559,10 +547,7 @@ class _WebHistoryPage extends StatelessWidget {
 }
 
 class _WebProfilePage extends StatelessWidget {
-  const _WebProfilePage({
-    required this.name,
-    required this.onSave,
-  });
+  const _WebProfilePage({required this.name, required this.onSave});
 
   final TextEditingController name;
   final VoidCallback onSave;
@@ -572,15 +557,9 @@ class _WebProfilePage extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.all(24),
       children: [
-        Text(
-          'Profil',
-          style: Theme.of(context).textTheme.headlineSmall,
-        ),
+        Text('Profil', style: Theme.of(context).textTheme.headlineSmall),
         const SizedBox(height: 24),
-        const CircleAvatar(
-          radius: 40,
-          child: Icon(Icons.person, size: 42),
-        ),
+        const CircleAvatar(radius: 40, child: Icon(Icons.person, size: 42)),
         const SizedBox(height: 24),
         TextField(
           controller: name,
@@ -590,20 +569,14 @@ class _WebProfilePage extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 12),
-        FilledButton(
-          onPressed: onSave,
-          child: const Text('Simpan Profil'),
-        ),
+        FilledButton(onPressed: onSave, child: const Text('Simpan Profil')),
       ],
     );
   }
 }
 
 class _WebSettingsPage extends StatelessWidget {
-  const _WebSettingsPage({
-    required this.theme,
-    required this.onThemeChanged,
-  });
+  const _WebSettingsPage({required this.theme, required this.onThemeChanged});
 
   final ThemeMode theme;
   final ValueChanged<ThemeMode> onThemeChanged;
@@ -613,17 +586,12 @@ class _WebSettingsPage extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.all(24),
       children: [
-        Text(
-          'Pengaturan',
-          style: Theme.of(context).textTheme.headlineSmall,
-        ),
+        Text('Pengaturan', style: Theme.of(context).textTheme.headlineSmall),
         const SizedBox(height: 20),
         const ListTile(
           leading: Icon(Icons.camera_alt_outlined),
           title: Text('Kamera'),
-          subtitle: Text(
-            'Browser akan meminta izin saat kamera digunakan.',
-          ),
+          subtitle: Text('Browser akan meminta izin saat kamera digunakan.'),
         ),
         const Divider(),
         ListTile(
@@ -632,18 +600,9 @@ class _WebSettingsPage extends StatelessWidget {
           trailing: DropdownButton<ThemeMode>(
             value: theme,
             items: const [
-              DropdownMenuItem(
-                value: ThemeMode.light,
-                child: Text('Terang'),
-              ),
-              DropdownMenuItem(
-                value: ThemeMode.dark,
-                child: Text('Gelap'),
-              ),
-              DropdownMenuItem(
-                value: ThemeMode.system,
-                child: Text('Sistem'),
-              ),
+              DropdownMenuItem(value: ThemeMode.light, child: Text('Terang')),
+              DropdownMenuItem(value: ThemeMode.dark, child: Text('Gelap')),
+              DropdownMenuItem(value: ThemeMode.system, child: Text('Sistem')),
             ],
             onChanged: (value) {
               if (value != null) {
@@ -655,9 +614,7 @@ class _WebSettingsPage extends StatelessWidget {
         const ListTile(
           leading: Icon(Icons.storage_outlined),
           title: Text('Penyimpanan'),
-          subtitle: Text(
-            'Profil dan riwayat disimpan di browser ini.',
-          ),
+          subtitle: Text('Profil dan riwayat disimpan di browser ini.'),
         ),
       ],
     );

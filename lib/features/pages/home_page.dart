@@ -71,8 +71,11 @@ class _HomePageView extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Icon(Icons.verified_user,
-                      size: 16, color: AppColors.secondary),
+                  const Icon(
+                    Icons.verified_user,
+                    size: 16,
+                    color: AppColors.secondary,
+                  ),
                   const SizedBox(width: 6),
                   Flexible(
                     child: Text(
@@ -85,8 +88,8 @@ class _HomePageView extends StatelessWidget {
               const SizedBox(height: 16),
               _PrimaryButton(
                 label: AppStrings.ctaStart,
-                onPressed: () =>
-                    Navigator.pushNamed(context, AppRoutes.register),
+                onPressed:
+                    () => Navigator.pushNamed(context, AppRoutes.register),
               ),
               const SizedBox(height: 12),
               _SecondaryButton(
@@ -125,8 +128,11 @@ class _PrimaryButton extends StatelessWidget {
               children: [
                 Text(label, style: AppText.labelLg(AppColors.onPrimary)),
                 const SizedBox(width: 8),
-                const Icon(Icons.arrow_forward,
-                    size: 18, color: AppColors.onPrimary),
+                const Icon(
+                  Icons.arrow_forward,
+                  size: 18,
+                  color: AppColors.onPrimary,
+                ),
               ],
             ),
           ),
@@ -153,8 +159,10 @@ class _SecondaryButton extends StatelessWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Text(AppStrings.ctaHaveAccount,
-                  style: AppText.labelLg(AppColors.onSurfaceVariant)),
+              Text(
+                AppStrings.ctaHaveAccount,
+                style: AppText.labelLg(AppColors.onSurfaceVariant),
+              ),
               const SizedBox(width: 4),
               Text(
                 AppStrings.ctaLogin,

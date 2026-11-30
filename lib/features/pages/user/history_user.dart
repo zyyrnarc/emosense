@@ -1,11 +1,12 @@
 import 'dart:io';
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import 'package:gal/gal.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:share_plus/share_plus.dart';
 import '../../../data/service/emotion_service.dart';
-import '../../../data/service/pdf_service.dart';
 
 // ───────────────────────── Warna & gaya ─────────────────────────
 class _C {
@@ -16,7 +17,6 @@ class _C {
   static const primary = Color(0xFF004AC6);
   static const primaryContainer = Color(0xFF2563EB);
   static const onPrimary = Color(0xFFFFFFFF);
-  static const onPrimaryContainer = Color(0xFFEEEFFF);
   static const primaryFixed = Color(0xFFDBE1FF);
   static const secondary = Color(0xFF006C49);
   static const secondaryContainer = Color(0xFF6CF8BB);
@@ -29,7 +29,6 @@ class _C {
   static const tertiaryFixed = Color(0xFFFFDDB8);
   static const onTertiary = Color(0xFFFFFFFF);
   static const onTertiaryFixed = Color(0xFF2A1700);
-  static const error = Color(0xFFBA1A1A);
   static const white = Color(0xFFFFFFFF);
   static const surfaceContainer = Color(0xFFEAEDFF);
   static const containerLow = Color(0xFFF2F3FF);
@@ -37,35 +36,42 @@ class _C {
   static const containerHighest = Color(0xFFDAE2FD);
 }
 
-TextStyle _t(double size, double line, FontWeight w, Color c,
-        {double ls = 0}) =>
-    GoogleFonts.plusJakartaSans(
-      fontSize: size,
-      height: line / size,
-      fontWeight: w,
-      color: c,
-      letterSpacing: ls,
-    );
+TextStyle _t(
+  double size,
+  double line,
+  FontWeight w,
+  Color c, {
+  double ls = 0,
+}) => GoogleFonts.plusJakartaSans(
+  fontSize: size,
+  height: line / size,
+  fontWeight: w,
+  color: c,
+  letterSpacing: ls,
+);
 
 final List<BoxShadow> _shadowSm = [
   BoxShadow(
-      color: Colors.black.withOpacity(0.05),
-      blurRadius: 2,
-      offset: const Offset(0, 1)),
+    color: Colors.black.withOpacity(0.05),
+    blurRadius: 2,
+    offset: const Offset(0, 1),
+  ),
 ];
 final List<BoxShadow> _shadowCard = [
   BoxShadow(
-      color: const Color(0xFF0F172A).withOpacity(0.05),
-      blurRadius: 20,
-      spreadRadius: -2,
-      offset: const Offset(0, 4)),
+    color: const Color(0xFF0F172A).withOpacity(0.05),
+    blurRadius: 20,
+    spreadRadius: -2,
+    offset: const Offset(0, 4),
+  ),
 ];
 final List<BoxShadow> _shadowItem = [
   BoxShadow(
-      color: const Color(0xFF0F172A).withOpacity(0.04),
-      blurRadius: 12,
-      spreadRadius: -2,
-      offset: const Offset(0, 2)),
+    color: const Color(0xFF0F172A).withOpacity(0.04),
+    blurRadius: 12,
+    spreadRadius: -2,
+    offset: const Offset(0, 2),
+  ),
 ];
 
 // ───────────────────────── Kategori tampilan ─────────────────────────
@@ -74,21 +80,59 @@ class _Cat {
   final String label;
   final IconData icon;
   final Color color, countColor, badgeBg, badgeFg, chipBg, chipFg;
-  const _Cat(this.label, this.icon, this.color, this.countColor, this.badgeBg,
-      this.badgeFg, this.chipBg, this.chipFg);
+  const _Cat(
+    this.label,
+    this.icon,
+    this.color,
+    this.countColor,
+    this.badgeBg,
+    this.badgeFg,
+    this.chipBg,
+    this.chipFg,
+  );
 }
 
 const _cats = [
-  _Cat('Bahagia', Icons.sentiment_very_satisfied, _C.secondary, _C.secondary,
-      _C.secondary, _C.onSecondary, _C.secondaryContainer,
-      _C.onSecondaryContainer),
-  _Cat('Tenang', Icons.self_improvement, _C.primaryContainer, _C.primary,
-      _C.primary, _C.onPrimary, _C.primaryFixed, _C.primary),
-  _Cat('Kaget', Icons.sentiment_neutral, _C.tertiaryContainer, _C.tertiary,
-      _C.tertiary, _C.onTertiary, _C.tertiaryFixed, _C.onTertiaryFixed),
-  _Cat('Lainnya', Icons.sentiment_dissatisfied, _C.outline,
-      _C.onSurfaceVariant, _C.outline, _C.white, _C.containerHigh,
-      _C.onSurfaceVariant),
+  _Cat(
+    'Bahagia',
+    Icons.sentiment_very_satisfied,
+    _C.secondary,
+    _C.secondary,
+    _C.secondary,
+    _C.onSecondary,
+    _C.secondaryContainer,
+    _C.onSecondaryContainer,
+  ),
+  _Cat(
+    'Tenang',
+    Icons.self_improvement,
+    _C.primaryContainer,
+    _C.primary,
+    _C.primary,
+    _C.onPrimary,
+    _C.primaryFixed,
+    _C.primary,
+  ),
+  _Cat(
+    'Kaget',
+    Icons.sentiment_neutral,
+    _C.tertiaryContainer,
+    _C.tertiary,
+    _C.tertiary,
+    _C.onTertiary,
+    _C.tertiaryFixed,
+    _C.onTertiaryFixed,
+  ),
+  _Cat(
+    'Lainnya',
+    Icons.sentiment_dissatisfied,
+    _C.outline,
+    _C.onSurfaceVariant,
+    _C.outline,
+    _C.white,
+    _C.containerHigh,
+    _C.onSurfaceVariant,
+  ),
 ];
 
 int _catOf(String key) {
@@ -125,9 +169,10 @@ String _fmtWhen(DateTime t) {
   final today = DateTime(n.year, n.month, n.day);
   final day = DateTime(t.year, t.month, t.day);
   final diff = today.difference(day).inDays;
-  final d = diff == 0
-      ? 'Hari Ini'
-      : diff == 1
+  final d =
+      diff == 0
+          ? 'Hari Ini'
+          : diff == 1
           ? 'Kemarin'
           : '${_pad(t.day)}/${_pad(t.month)}/${t.year}';
   return '$d, ${_pad(t.hour)}:${_pad(t.minute)}${_zone(t)}';
@@ -149,7 +194,6 @@ class _HistoryTabState extends State<HistoryTab> {
   int _range = 1;
   String? _emoFilter; // null = semua emosi
   final _search = TextEditingController();
-  final GlobalKey _summaryKey = GlobalKey();
 
   @override
   void dispose() {
@@ -160,11 +204,13 @@ class _HistoryTabState extends State<HistoryTab> {
   void _toast(String msg) {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(
-        content: Text(msg),
-        behavior: SnackBarBehavior.floating,
-        duration: const Duration(milliseconds: 2400),
-      ));
+      ..showSnackBar(
+        SnackBar(
+          content: Text(msg),
+          behavior: SnackBarBehavior.floating,
+          duration: const Duration(milliseconds: 2400),
+        ),
+      );
   }
 
   // ── Data & periode ──
@@ -198,9 +244,10 @@ class _HistoryTabState extends State<HistoryTab> {
   List<HistoryItem> get _inRange =>
       _all.where((e) => !e.time.isBefore(_start)).toList();
 
-  List<HistoryItem> get _prevRange => _all
-      .where((e) => !e.time.isBefore(_prevStart) && e.time.isBefore(_start))
-      .toList();
+  List<HistoryItem> get _prevRange =>
+      _all
+          .where((e) => !e.time.isBefore(_prevStart) && e.time.isBefore(_start))
+          .toList();
 
   List<int> _counts(List<HistoryItem> l) {
     final c = List<int>.filled(_cats.length, 0);
@@ -227,7 +274,8 @@ class _HistoryTabState extends State<HistoryTab> {
   // ── Aksi ──
   Future<void> _share(HistoryItem e) async {
     final m = emotionMeta(e.key);
-    final text = 'Suasana hatiku: ${m.emoji} ${m.title} (${e.confidence}%) '
+    final text =
+        'Suasana hatiku: ${m.emoji} ${m.title} (${e.confidence}%) '
         '— ${_fmtWhen(e.time)} — Sensio AI';
     try {
       final p = e.imagePath;
@@ -241,6 +289,34 @@ class _HistoryTabState extends State<HistoryTab> {
     }
   }
 
+  Future<void> _saveToGallery(HistoryItem e) async {
+    if (kIsWeb || Platform.isLinux) {
+      _toast('Simpan ke galeri tersedia melalui aplikasi perangkat.');
+      return;
+    }
+
+    final path = e.imagePath;
+    if (path == null || !await File(path).exists()) {
+      _toast('Foto riwayat tidak tersedia.');
+      return;
+    }
+
+    try {
+      await Gal.putImage(path);
+      if (mounted) _toast('Foto berhasil disimpan ke galeri.');
+    } on GalException catch (error) {
+      final message = switch (error.type) {
+        GalExceptionType.accessDenied => 'Izin akses galeri ditolak.',
+        GalExceptionType.notEnoughSpace => 'Ruang penyimpanan tidak cukup.',
+        GalExceptionType.notSupportedFormat => 'Format foto tidak didukung.',
+        GalExceptionType.unexpected => 'Gagal menyimpan foto ke galeri.',
+      };
+      if (mounted) _toast(message);
+    } catch (error) {
+      if (mounted) _toast('Gagal menyimpan foto ke galeri: $error');
+    }
+  }
+
   Future<void> _delete(HistoryItem e) async {
     await HistoryStore.instance.remove(e.id);
     if (mounted) _toast('Catatan riwayat dihapus.');
@@ -251,30 +327,39 @@ class _HistoryTabState extends State<HistoryTab> {
       context: context,
       backgroundColor: _C.white,
       shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
-      builder: (_) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text('Filter ekspresi',
-                  style: _t(16, 22, FontWeight.w700, _C.onSurface)),
-              const SizedBox(height: 16),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder:
+          (_) => SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.all(20),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _filterChip('Semua', '', _emoFilter == null, 'all'),
-                  for (final m in allEmotions)
-                    _filterChip(m.label, m.emoji, _emoFilter == m.key, m.key),
+                  Text(
+                    'Filter ekspresi',
+                    style: _t(16, 22, FontWeight.w700, _C.onSurface),
+                  ),
+                  const SizedBox(height: 16),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      _filterChip('Semua', '', _emoFilter == null, 'all'),
+                      for (final m in allEmotions)
+                        _filterChip(
+                          m.label,
+                          m.emoji,
+                          _emoFilter == m.key,
+                          m.key,
+                        ),
+                    ],
+                  ),
                 ],
               ),
-            ],
+            ),
           ),
-        ),
-      ),
     );
     if (picked == null || !mounted) return;
     setState(() => _emoFilter = picked == 'all' ? null : picked);
@@ -304,37 +389,6 @@ class _HistoryTabState extends State<HistoryTab> {
     );
   }
 
-  Future<void> _exportImage() async {
-    if (_inRange.isEmpty) {
-      _toast('Belum ada data untuk diekspor');
-      return;
-    }
-    _toast('Menyiapkan gambar kartu suasana hati...');
-    try {
-      final f = await ShareHelper.captureBoundary(_summaryKey);
-      await ShareHelper.shareFile(
-          f, 'Mood Diary ${_periodWord[_range].toLowerCase()} — Sensio AI');
-    } catch (_) {
-      _toast('Gagal membuat gambar');
-    }
-  }
-
-  Future<void> _exportPdf() async {
-    final items = _inRange;
-    if (items.isEmpty) {
-      _toast('Belum ada data untuk diekspor');
-      return;
-    }
-    try {
-      await PdfService.shareMoodDiary(
-        items: items,
-        periodLabel: _ranges[_range],
-      );
-    } catch (_) {
-      _toast('Gagal membuat PDF');
-    }
-  }
-
   // ───────────── UI ─────────────
   @override
   Widget build(BuildContext context) {
@@ -352,27 +406,21 @@ class _HistoryTabState extends State<HistoryTab> {
               const SizedBox(height: 24),
               _rangeFilter(),
               const SizedBox(height: 24),
-              // Bagian ini yang diekspor sebagai gambar
-              RepaintBoundary(
-                key: _summaryKey,
-                child: Container(
-                  color: _C.surface,
-                  padding: const EdgeInsets.all(2),
-                  child: Column(
-                    children: [
-                      _banner(counts, prevCounts),
-                      const SizedBox(height: 24),
-                      _compositionCard(counts),
-                    ],
-                  ),
+              Container(
+                color: _C.surface,
+                padding: const EdgeInsets.all(2),
+                child: Column(
+                  children: [
+                    _banner(counts, prevCounts),
+                    const SizedBox(height: 24),
+                    _compositionCard(counts),
+                  ],
                 ),
               ),
               const SizedBox(height: 24),
               _historyHeader(),
               const SizedBox(height: 8),
               _historyList(),
-              const SizedBox(height: 24),
-              _exportCard(),
             ],
           ),
         );
@@ -394,20 +442,29 @@ class _HistoryTabState extends State<HistoryTab> {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.celebration,
-                  size: 16, color: _C.onSecondaryContainer),
+              const Icon(
+                Icons.celebration,
+                size: 16,
+                color: _C.onSecondaryContainer,
+              ),
               const SizedBox(width: 6),
-              Text('Jurnal Suasana Hati',
-                  style: _t(11, 14, FontWeight.w600, _C.onSecondaryContainer)),
+              Text(
+                'Jurnal Suasana Hati',
+                style: _t(11, 14, FontWeight.w600, _C.onSecondaryContainer),
+              ),
             ],
           ),
         ),
         const SizedBox(height: 4),
-        Text('Riwayat & Analisis Diri',
-            style: _t(22, 30, FontWeight.w700, _C.onSurface)),
+        Text(
+          'Riwayat & Analisis Diri',
+          style: _t(22, 30, FontWeight.w700, _C.onSurface),
+        ),
         const SizedBox(height: 4),
-        Text('Lacak energi positif dan perkembangan emosimu secara berkala.',
-            style: _t(12, 16, FontWeight.w400, _C.onSurfaceVariant)),
+        Text(
+          'Lacak energi positif dan perkembangan emosimu secara berkala.',
+          style: _t(12, 16, FontWeight.w400, _C.onSurfaceVariant),
+        ),
       ],
     );
   }
@@ -462,11 +519,12 @@ class _HistoryTabState extends State<HistoryTab> {
     final prevHappy = prevCounts[0];
     final word = _periodWord[_range];
 
-    final headline = total == 0
-        ? 'Belum ada pemindaian ${word.toLowerCase()}'
-        : (happy / total >= 0.4
-            ? '$word kamu banyak tersenyum! ✨'
-            : '$word suasana hatimu tercatat 💙');
+    final headline =
+        total == 0
+            ? 'Belum ada pemindaian ${word.toLowerCase()}'
+            : (happy / total >= 0.4
+                ? '$word kamu banyak tersenyum! ✨'
+                : '$word suasana hatimu tercatat 💙');
 
     final base = _t(12, 16, FontWeight.w400, _C.onSecondaryFixedVariant);
     final bold = _t(12, 16, FontWeight.w700, _C.secondary);
@@ -475,13 +533,15 @@ class _HistoryTabState extends State<HistoryTab> {
     if (total == 0) {
       body = [
         const TextSpan(
-            text: 'Mulai pindai wajahmu di tab Pindai untuk melihat analisis.')
+          text: 'Mulai pindai wajahmu di tab Pindai untuk melihat analisis.',
+        ),
       ];
     } else if (happy == 0) {
       body = [
         const TextSpan(
-            text:
-                'Belum ada ekspresi bahagia terdeteksi. Coba tersenyum di depan kamera!')
+          text:
+              'Belum ada ekspresi bahagia terdeteksi. Coba tersenyum di depan kamera!',
+        ),
       ];
     } else {
       String delta = '';
@@ -509,10 +569,11 @@ class _HistoryTabState extends State<HistoryTab> {
         ),
         boxShadow: [
           BoxShadow(
-              color: _C.secondary.withOpacity(0.12),
-              blurRadius: 24,
-              spreadRadius: -4,
-              offset: const Offset(0, 8)),
+            color: _C.secondary.withOpacity(0.12),
+            blurRadius: 24,
+            spreadRadius: -4,
+            offset: const Offset(0, 8),
+          ),
         ],
       ),
       child: Stack(
@@ -521,8 +582,11 @@ class _HistoryTabState extends State<HistoryTab> {
             right: -16,
             bottom: -24,
             child: IgnorePointer(
-              child: Icon(Icons.sentiment_very_satisfied,
-                  size: 130, color: _C.secondary.withOpacity(0.2)),
+              child: Icon(
+                Icons.sentiment_very_satisfied,
+                size: 130,
+                color: _C.secondary.withOpacity(0.2),
+              ),
             ),
           ),
           Padding(
@@ -538,8 +602,11 @@ class _HistoryTabState extends State<HistoryTab> {
                     borderRadius: BorderRadius.circular(12),
                     boxShadow: _shadowSm,
                   ),
-                  child: const Icon(Icons.auto_awesome,
-                      size: 28, color: _C.secondary),
+                  child: const Icon(
+                    Icons.auto_awesome,
+                    size: 28,
+                    color: _C.secondary,
+                  ),
                 ),
                 const SizedBox(width: 16),
                 Expanded(
@@ -548,14 +615,26 @@ class _HistoryTabState extends State<HistoryTab> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('PENCAPAIAN KEBAIKAN',
-                            style: _t(11, 14, FontWeight.w700,
-                                _C.onSecondaryContainer,
-                                ls: 0.55)),
+                        Text(
+                          'PENCAPAIAN KEBAIKAN',
+                          style: _t(
+                            11,
+                            14,
+                            FontWeight.w700,
+                            _C.onSecondaryContainer,
+                            ls: 0.55,
+                          ),
+                        ),
                         const SizedBox(height: 4),
-                        Text(headline,
-                            style: _t(20, 24, FontWeight.w700,
-                                _C.onSecondaryFixed)),
+                        Text(
+                          headline,
+                          style: _t(
+                            20,
+                            24,
+                            FontWeight.w700,
+                            _C.onSecondaryFixed,
+                          ),
+                        ),
                         const SizedBox(height: 4),
                         Text.rich(TextSpan(style: base, children: body)),
                       ],
@@ -573,9 +652,7 @@ class _HistoryTabState extends State<HistoryTab> {
   // ── Komposisi suasana hati (donut dari data) ──
   Widget _compositionCard(List<int> counts) {
     final total = counts.fold<int>(0, (a, b) => a + b);
-    final fractions = [
-      for (final c in counts) total == 0 ? 0.0 : c / total,
-    ];
+    final fractions = [for (final c in counts) total == 0 ? 0.0 : c / total];
     var top = 0;
     for (var i = 1; i < counts.length; i++) {
       if (counts[i] > counts[top]) top = i;
@@ -602,13 +679,17 @@ class _HistoryTabState extends State<HistoryTab> {
                       width: 10,
                       height: 10,
                       decoration: const BoxDecoration(
-                          color: _C.primary, shape: BoxShape.circle),
+                        color: _C.primary,
+                        shape: BoxShape.circle,
+                      ),
                     ),
                     const SizedBox(width: 8),
                     Flexible(
-                      child: Text('Komposisi Suasana Hati',
-                          overflow: TextOverflow.ellipsis,
-                          style: _t(14, 20, FontWeight.w700, _C.onSurface)),
+                      child: Text(
+                        'Komposisi Suasana Hati',
+                        overflow: TextOverflow.ellipsis,
+                        style: _t(14, 20, FontWeight.w700, _C.onSurface),
+                      ),
                     ),
                   ],
                 ),
@@ -620,8 +701,10 @@ class _HistoryTabState extends State<HistoryTab> {
                   color: _C.surfaceContainer,
                   borderRadius: BorderRadius.circular(999),
                 ),
-                child: Text('Total $total Scan',
-                    style: _t(11, 14, FontWeight.w600, _C.onSurfaceVariant)),
+                child: Text(
+                  'Total $total Scan',
+                  style: _t(11, 14, FontWeight.w600, _C.onSurfaceVariant),
+                ),
               ),
             ],
           ),
@@ -634,24 +717,27 @@ class _HistoryTabState extends State<HistoryTab> {
               children: [
                 CustomPaint(
                   size: const Size(144, 144),
-                  painter: _DonutPainter(
-                      fractions, [for (final c in _cats) c.color]),
+                  painter: _DonutPainter(fractions, [
+                    for (final c in _cats) c.color,
+                  ]),
                 ),
                 Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(total == 0 ? Icons.mood : topCat.icon,
-                        size: 20,
-                        color: total == 0 ? _C.outline : topCat.badgeBg),
+                    Icon(
+                      total == 0 ? Icons.mood : topCat.icon,
+                      size: 20,
+                      color: total == 0 ? _C.outline : topCat.badgeBg,
+                    ),
                     const SizedBox(height: 2),
                     Text(
-                        total == 0
-                            ? '0%'
-                            : '${(fractions[top] * 100).round()}%',
-                        style: _t(20, 20, FontWeight.w700, _C.onSurface)),
-                    Text(total == 0 ? 'Belum ada data' : topCat.label,
-                        style:
-                            _t(11, 14, FontWeight.w500, _C.onSurfaceVariant)),
+                      total == 0 ? '0%' : '${(fractions[top] * 100).round()}%',
+                      style: _t(20, 20, FontWeight.w700, _C.onSurface),
+                    ),
+                    Text(
+                      total == 0 ? 'Belum ada data' : topCat.label,
+                      style: _t(11, 14, FontWeight.w500, _C.onSurfaceVariant),
+                    ),
                   ],
                 ),
               ],
@@ -694,14 +780,18 @@ class _HistoryTabState extends State<HistoryTab> {
               Container(
                 width: 10,
                 height: 10,
-                decoration:
-                    BoxDecoration(color: c.color, shape: BoxShape.circle),
+                decoration: BoxDecoration(
+                  color: c.color,
+                  shape: BoxShape.circle,
+                ),
               ),
               const SizedBox(width: 6),
               Expanded(
-                child: Text(c.label,
-                    overflow: TextOverflow.ellipsis,
-                    style: _t(11, 14, FontWeight.w600, _C.onSurface)),
+                child: Text(
+                  c.label,
+                  overflow: TextOverflow.ellipsis,
+                  style: _t(11, 14, FontWeight.w600, _C.onSurface),
+                ),
               ),
             ],
           ),
@@ -711,10 +801,14 @@ class _HistoryTabState extends State<HistoryTab> {
             crossAxisAlignment: CrossAxisAlignment.baseline,
             textBaseline: TextBaseline.alphabetic,
             children: [
-              Text('${(fraction * 100).round()}%',
-                  style: _t(14, 20, FontWeight.w700, _C.onSurface)),
-              Text('${count}x',
-                  style: _t(11, 14, FontWeight.w500, c.countColor)),
+              Text(
+                '${(fraction * 100).round()}%',
+                style: _t(14, 20, FontWeight.w700, _C.onSurface),
+              ),
+              Text(
+                '${count}x',
+                style: _t(11, 14, FontWeight.w500, c.countColor),
+              ),
             ],
           ),
         ],
@@ -731,10 +825,14 @@ class _HistoryTabState extends State<HistoryTab> {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text('Riwayat Pemindaian',
-                style: _t(20, 28, FontWeight.w700, _C.onSurface)),
-            Text('Tersimpan di Perangkat',
-                style: _t(11, 14, FontWeight.w600, _C.primary)),
+            Text(
+              'Riwayat Pemindaian',
+              style: _t(20, 28, FontWeight.w700, _C.onSurface),
+            ),
+            Text(
+              'Tersimpan di Perangkat',
+              style: _t(11, 14, FontWeight.w600, _C.primary),
+            ),
           ],
         ),
         const SizedBox(height: 8),
@@ -757,10 +855,15 @@ class _HistoryTabState extends State<HistoryTab> {
                     border: InputBorder.none,
                     hintText: 'Cari emosi, nama...',
                     hintStyle: _t(12, 16, FontWeight.w400, _C.outline),
-                    prefixIcon:
-                        const Icon(Icons.search, size: 18, color: _C.outline),
-                    prefixIconConstraints:
-                        const BoxConstraints(minWidth: 36, minHeight: 36),
+                    prefixIcon: const Icon(
+                      Icons.search,
+                      size: 18,
+                      color: _C.outline,
+                    ),
+                    prefixIconConstraints: const BoxConstraints(
+                      minWidth: 36,
+                      minHeight: 36,
+                    ),
                     contentPadding: const EdgeInsets.symmetric(vertical: 10),
                   ),
                 ),
@@ -777,9 +880,11 @@ class _HistoryTabState extends State<HistoryTab> {
                   borderRadius: BorderRadius.circular(8),
                   boxShadow: _shadowSm,
                 ),
-                child: Icon(Icons.filter_list,
-                    size: 20,
-                    color: filtered ? _C.primary : _C.onSurfaceVariant),
+                child: Icon(
+                  Icons.filter_list,
+                  size: 20,
+                  color: filtered ? _C.primary : _C.onSurfaceVariant,
+                ),
               ),
             ),
           ],
@@ -795,8 +900,10 @@ class _HistoryTabState extends State<HistoryTab> {
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: 24),
         child: Center(
-          child: Text('Belum ada riwayat',
-              style: _t(12, 16, FontWeight.w500, _C.onSurfaceVariant)),
+          child: Text(
+            'Belum ada riwayat',
+            style: _t(12, 16, FontWeight.w500, _C.onSurfaceVariant),
+          ),
         ),
       );
     }
@@ -813,9 +920,8 @@ class _HistoryTabState extends State<HistoryTab> {
   Widget _historyItem(HistoryItem e) {
     final m = emotionMeta(e.key);
     final cat = _cats[_catOf(e.key)];
-    final when = e.name == null
-        ? _fmtWhen(e.time)
-        : '${_fmtWhen(e.time)} • ${e.name}';
+    final when =
+        e.name == null ? _fmtWhen(e.time) : '${_fmtWhen(e.time)} • ${e.name}';
     return Container(
       key: ValueKey(e.id),
       padding: const EdgeInsets.all(12),
@@ -838,36 +944,49 @@ class _HistoryTabState extends State<HistoryTab> {
                       Row(
                         children: [
                           Flexible(
-                            child: Text(m.title,
-                                overflow: TextOverflow.ellipsis,
-                                style:
-                                    _t(14, 20, FontWeight.w700, _C.onSurface)),
+                            child: Text(
+                              m.title,
+                              overflow: TextOverflow.ellipsis,
+                              style: _t(14, 20, FontWeight.w700, _C.onSurface),
+                            ),
                           ),
                           const SizedBox(width: 6),
                           Container(
                             padding: const EdgeInsets.symmetric(
-                                horizontal: 6, vertical: 2),
+                              horizontal: 6,
+                              vertical: 2,
+                            ),
                             decoration: BoxDecoration(
                               color: cat.chipBg,
                               borderRadius: BorderRadius.circular(999),
                             ),
-                            child: Text('${e.confidence.round()}%',
-                                style:
-                                    _t(11, 14, FontWeight.w600, cat.chipFg)),
+                            child: Text(
+                              '${e.confidence.round()}%',
+                              style: _t(11, 14, FontWeight.w600, cat.chipFg),
+                            ),
                           ),
                         ],
                       ),
                       const SizedBox(height: 2),
                       Row(
                         children: [
-                          const Icon(Icons.schedule,
-                              size: 14, color: _C.onSurfaceVariant),
+                          const Icon(
+                            Icons.schedule,
+                            size: 14,
+                            color: _C.onSurfaceVariant,
+                          ),
                           const SizedBox(width: 4),
                           Flexible(
-                            child: Text(when,
-                                overflow: TextOverflow.ellipsis,
-                                style: _t(12, 16, FontWeight.w400,
-                                    _C.onSurfaceVariant)),
+                            child: Text(
+                              when,
+                              overflow: TextOverflow.ellipsis,
+                              style: _t(
+                                12,
+                                16,
+                                FontWeight.w400,
+                                _C.onSurfaceVariant,
+                              ),
+                            ),
                           ),
                         ],
                       ),
@@ -878,9 +997,15 @@ class _HistoryTabState extends State<HistoryTab> {
             ),
           ),
           const SizedBox(width: 4),
-          _smallIconButton(Icons.share, () => _share(e)),
+          _smallIconButton(
+            Icons.save_alt,
+            'Simpan ke galeri',
+            () => _saveToGallery(e),
+          ),
           const SizedBox(width: 4),
-          _smallIconButton(Icons.delete, () => _delete(e)),
+          _smallIconButton(Icons.share, 'Bagikan', () => _share(e)),
+          const SizedBox(width: 4),
+          _smallIconButton(Icons.delete, 'Hapus', () => _delete(e)),
         ],
       ),
     );
@@ -903,10 +1028,12 @@ class _HistoryTabState extends State<HistoryTab> {
           fit: StackFit.expand,
           children: [
             hasImage
-                ? Image.file(File(p),
-                    fit: BoxFit.cover,
-                    cacheWidth: 120,
-                    errorBuilder: (_, __, ___) => fallback)
+                ? Image.file(
+                  File(p),
+                  fit: BoxFit.cover,
+                  cacheWidth: 120,
+                  errorBuilder: (_, __, ___) => fallback,
+                )
                 : fallback,
             Positioned(
               right: 0,
@@ -916,8 +1043,9 @@ class _HistoryTabState extends State<HistoryTab> {
                 height: 16,
                 decoration: BoxDecoration(
                   color: cat.badgeBg,
-                  borderRadius:
-                      const BorderRadius.only(topLeft: Radius.circular(4)),
+                  borderRadius: const BorderRadius.only(
+                    topLeft: Radius.circular(4),
+                  ),
                 ),
                 child: Icon(cat.icon, size: 10, color: cat.badgeFg),
               ),
@@ -928,117 +1056,19 @@ class _HistoryTabState extends State<HistoryTab> {
     );
   }
 
-  Widget _smallIconButton(IconData icon, VoidCallback onTap) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        width: 32,
-        height: 32,
-        decoration: const BoxDecoration(
-            color: _C.surfaceContainer, shape: BoxShape.circle),
-        child: Icon(icon, size: 18, color: _C.onSurfaceVariant),
-      ),
-    );
-  }
-
-  // ── Kartu ekspor Mood Diary ──
-  Widget _exportCard() {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: _C.containerHigh,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Column(
-        children: [
-          Row(
-            children: [
-              Container(
-                width: 40,
-                height: 40,
-                decoration: const BoxDecoration(
-                    color: _C.primaryContainer, shape: BoxShape.circle),
-                child: const Icon(Icons.book_online,
-                    size: 22, color: _C.onPrimaryContainer),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('Simpan Mood Diary',
-                        style: _t(14, 20, FontWeight.w700, _C.onSurface)),
-                    Text('Abadikan rekap kebahagiaanmu untuk jurnal refleksi.',
-                        style:
-                            _t(12, 16, FontWeight.w400, _C.onSurfaceVariant)),
-                  ],
-                ),
-              ),
-            ],
+  Widget _smallIconButton(IconData icon, String tooltip, VoidCallback onTap) {
+    return Tooltip(
+      message: tooltip,
+      child: GestureDetector(
+        onTap: onTap,
+        child: Container(
+          width: 32,
+          height: 32,
+          decoration: const BoxDecoration(
+            color: _C.surfaceContainer,
+            shape: BoxShape.circle,
           ),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(
-                child: _exportButton(
-                  icon: Icons.image,
-                  label: 'Ekspor Gambar',
-                  background: _C.white,
-                  foreground: _C.primary,
-                  onTap: _exportImage,
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: _exportButton(
-                  icon: Icons.picture_as_pdf,
-                  label: 'Unduh PDF',
-                  background: _C.primaryContainer,
-                  foreground: _C.onPrimary,
-                  onTap: _exportPdf,
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _exportButton({
-    required IconData icon,
-    required String label,
-    required Color background,
-    required Color foreground,
-    required VoidCallback onTap,
-  }) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(8),
-        boxShadow: _shadowSm,
-      ),
-      child: Material(
-        color: background,
-        borderRadius: BorderRadius.circular(8),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(8),
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(icon, size: 18, color: foreground),
-                const SizedBox(width: 6),
-                Flexible(
-                  child: Text(label,
-                      overflow: TextOverflow.ellipsis,
-                      style: _t(12, 16, FontWeight.w700, foreground)),
-                ),
-              ],
-            ),
-          ),
+          child: Icon(icon, size: 18, color: _C.onSurfaceVariant),
         ),
       ),
     );

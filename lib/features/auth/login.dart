@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../data/stores/auth_store.dart';
-import '../pages/user/user_home_page.dart';
+import '../../core/routers/app_routers.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
 import 'register.dart';
@@ -40,9 +40,9 @@ class _LoginPageState extends State<LoginPage> {
     }
     await AuthStore.setCurrentUser(user);
     if (!mounted) return;
-    Navigator.pushAndRemoveUntil(
+    Navigator.pushNamedAndRemoveUntil(
       context,
-      MaterialPageRoute(builder: (_) => UserHomePage(user: user)),
+      AppRoutes.dashboard,
       (_) => false,
     );
   }

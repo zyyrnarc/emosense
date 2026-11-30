@@ -13,7 +13,6 @@ import '../../../core/app_settings.dart';
 import '../../../data/service/emotion_service.dart';
 import 'history_user.dart';
 import 'profile_user.dart';
-import 'settings_user.dart';
 
 // ───────────────────────── Warna & gaya ─────────────────────────
 class _C {
@@ -36,45 +35,54 @@ class _C {
   static const containerHighest = Color(0xFFDAE2FD);
 }
 
-TextStyle _t(double size, double line, FontWeight w, Color c,
-        {double ls = 0}) =>
-    GoogleFonts.plusJakartaSans(
-      fontSize: size,
-      height: line / size,
-      fontWeight: w,
-      color: c,
-      letterSpacing: ls,
-    );
+TextStyle _t(
+  double size,
+  double line,
+  FontWeight w,
+  Color c, {
+  double ls = 0,
+}) => GoogleFonts.plusJakartaSans(
+  fontSize: size,
+  height: line / size,
+  fontWeight: w,
+  color: c,
+  letterSpacing: ls,
+);
 
 final List<BoxShadow> _shadowSm = [
   BoxShadow(
-      color: Colors.black.withOpacity(0.05),
-      blurRadius: 2,
-      offset: const Offset(0, 1)),
+    color: Colors.black.withOpacity(0.05),
+    blurRadius: 2,
+    offset: const Offset(0, 1),
+  ),
 ];
 final List<BoxShadow> _shadowMd = [
   BoxShadow(
-      color: Colors.black.withOpacity(0.10),
-      blurRadius: 6,
-      spreadRadius: -1,
-      offset: const Offset(0, 4)),
+    color: Colors.black.withOpacity(0.10),
+    blurRadius: 6,
+    spreadRadius: -1,
+    offset: const Offset(0, 4),
+  ),
   BoxShadow(
-      color: Colors.black.withOpacity(0.10),
-      blurRadius: 4,
-      spreadRadius: -2,
-      offset: const Offset(0, 2)),
+    color: Colors.black.withOpacity(0.10),
+    blurRadius: 4,
+    spreadRadius: -2,
+    offset: const Offset(0, 2),
+  ),
 ];
 final List<BoxShadow> _shadowLg = [
   BoxShadow(
-      color: Colors.black.withOpacity(0.10),
-      blurRadius: 15,
-      spreadRadius: -3,
-      offset: const Offset(0, 10)),
+    color: Colors.black.withOpacity(0.10),
+    blurRadius: 15,
+    spreadRadius: -3,
+    offset: const Offset(0, 10),
+  ),
   BoxShadow(
-      color: Colors.black.withOpacity(0.10),
-      blurRadius: 6,
-      spreadRadius: -4,
-      offset: const Offset(0, 4)),
+    color: Colors.black.withOpacity(0.10),
+    blurRadius: 6,
+    spreadRadius: -4,
+    offset: const Offset(0, 4),
+  ),
 ];
 
 // ───────────────────────── Halaman Home ─────────────────────────
@@ -100,7 +108,7 @@ class _UserHomePageState extends State<UserHomePage> {
   Future<void> _logout() async {
     await AuthStore.signOut();
     if (!mounted) return;
-    Navigator.pushNamedAndRemoveUntil(context, AppRoutes.welcome, (_) => false);
+    Navigator.pushNamedAndRemoveUntil(context, AppRoutes.login, (_) => false);
   }
 
   @override
@@ -117,7 +125,6 @@ class _UserHomePageState extends State<UserHomePage> {
                 _ScanTab(active: _tab == 0),
                 const HistoryTab(),
                 ProfileTab(user: widget.user, onLogout: _logout),
-                const SettingsPage(),
               ],
             ),
           ),
@@ -142,9 +149,10 @@ class _TopBar extends StatelessWidget {
         color: _C.surface,
         boxShadow: [
           BoxShadow(
-              color: Colors.black.withOpacity(0.03),
-              blurRadius: 8,
-              offset: const Offset(0, 1)),
+            color: Colors.black.withOpacity(0.03),
+            blurRadius: 8,
+            offset: const Offset(0, 1),
+          ),
         ],
       ),
       child: SafeArea(
@@ -166,30 +174,42 @@ class _TopBar extends StatelessWidget {
                         borderRadius: BorderRadius.circular(12),
                         boxShadow: [
                           BoxShadow(
-                              color: _C.primary.withOpacity(0.25),
-                              blurRadius: 12,
-                              spreadRadius: -2,
-                              offset: const Offset(0, 4)),
+                            color: _C.primary.withOpacity(0.25),
+                            blurRadius: 12,
+                            spreadRadius: -2,
+                            offset: const Offset(0, 4),
+                          ),
                         ],
                       ),
-                      child: const Icon(Icons.psychology,
-                          size: 20, color: _C.onPrimary),
+                      child: const Icon(
+                        Icons.psychology,
+                        size: 20,
+                        color: _C.onPrimary,
+                      ),
                     ),
                     const SizedBox(width: 8),
                     Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Sensio AI',
-                            style: _t(20, 24, FontWeight.w700, _C.onSurface,
-                                ls: -0.5)),
+                        Text(
+                          'Sensio AI',
+                          style: _t(
+                            20,
+                            24,
+                            FontWeight.w700,
+                            _C.onSurface,
+                            ls: -0.5,
+                          ),
+                        ),
                         Row(
                           children: [
                             const _Ping(size: 8, color: _C.secondary),
                             const SizedBox(width: 6),
-                            Text('AI Online',
-                                style:
-                                    _t(11, 14, FontWeight.w600, _C.secondary)),
+                            Text(
+                              'AI Online',
+                              style: _t(11, 14, FontWeight.w600, _C.secondary),
+                            ),
                           ],
                         ),
                       ],
@@ -201,9 +221,14 @@ class _TopBar extends StatelessWidget {
                   height: 32,
                   alignment: Alignment.center,
                   decoration: const BoxDecoration(
-                      color: _C.primary, shape: BoxShape.circle),
-                  child:
-                      const Icon(Icons.person, size: 18, color: _C.onPrimary),
+                    color: _C.primary,
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(
+                    Icons.person,
+                    size: 18,
+                    color: _C.onPrimary,
+                  ),
                 ),
               ],
             ),
@@ -235,9 +260,15 @@ class _BottomNav extends StatelessWidget {
             children: [
               Icon(icon, size: 24, color: color),
               const SizedBox(height: 2),
-              Text(label,
-                  style: _t(12, 16, active ? FontWeight.w700 : FontWeight.w600,
-                      color)),
+              Text(
+                label,
+                style: _t(
+                  12,
+                  16,
+                  active ? FontWeight.w700 : FontWeight.w600,
+                  color,
+                ),
+              ),
             ],
           ),
         ),
@@ -252,10 +283,11 @@ class _BottomNav extends StatelessWidget {
         color: _C.surface,
         boxShadow: [
           BoxShadow(
-              color: const Color(0xFF0F172A).withOpacity(0.05),
-              blurRadius: 20,
-              spreadRadius: -2,
-              offset: const Offset(0, -4)),
+            color: const Color(0xFF0F172A).withOpacity(0.05),
+            blurRadius: 20,
+            spreadRadius: -2,
+            offset: const Offset(0, -4),
+          ),
         ],
       ),
       child: SafeArea(
@@ -270,7 +302,6 @@ class _BottomNav extends StatelessWidget {
                 _item(0, Icons.photo_camera, 'Pindai'),
                 _item(1, Icons.bar_chart, 'Riwayat'),
                 _item(2, Icons.account_circle, 'Profil'),
-                _item(3, Icons.settings, 'Pengaturan'),
               ],
             ),
           ),
@@ -350,7 +381,9 @@ class _ScanTabState extends State<_ScanTab> with WidgetsBindingObserver {
   void _restartLiveTimer() {
     _liveTimer?.cancel();
     _liveTimer = Timer.periodic(
-        AppSettings.instance.liveInterval, (_) => _liveTick());
+      AppSettings.instance.liveInterval,
+      (_) => _liveTick(),
+    );
   }
 
   void _onSettings() {
@@ -379,8 +412,9 @@ class _ScanTabState extends State<_ScanTab> with WidgetsBindingObserver {
       }
 
       if (index == null) {
-        final front = _cameras
-            .indexWhere((c) => c.lensDirection == CameraLensDirection.front);
+        final front = _cameras.indexWhere(
+          (c) => c.lensDirection == CameraLensDirection.front,
+        );
         _camIndex = front >= 0 ? front : 0;
       } else {
         _camIndex = index;
@@ -390,9 +424,10 @@ class _ScanTabState extends State<_ScanTab> with WidgetsBindingObserver {
         _cameras[_camIndex],
         ResolutionPreset.high,
         enableAudio: false,
-        imageFormatGroup: Platform.isAndroid
-            ? ImageFormatGroup.jpeg
-            : ImageFormatGroup.bgra8888,
+        imageFormatGroup:
+            Platform.isAndroid
+                ? ImageFormatGroup.jpeg
+                : ImageFormatGroup.bgra8888,
       );
       await controller.initialize();
 
@@ -408,17 +443,19 @@ class _ScanTabState extends State<_ScanTab> with WidgetsBindingObserver {
       if (!mounted) return;
       setState(() {
         _initializing = false;
-        _camError = (e.code == 'CameraAccessDenied' ||
-                e.code == 'CameraAccessDeniedWithoutPrompt' ||
-                e.code == 'CameraAccessRestricted')
-            ? 'Izin kamera ditolak. Aktifkan di Pengaturan perangkat.'
-            : 'Kamera tidak bisa dibuka (${e.code}).';
+        _camError =
+            (e.code == 'CameraAccessDenied' ||
+                    e.code == 'CameraAccessDeniedWithoutPrompt' ||
+                    e.code == 'CameraAccessRestricted')
+                ? 'Izin kamera ditolak. Aktifkan di Pengaturan perangkat.'
+                : 'Kamera tidak bisa dibuka (${e.code}).';
       });
     } catch (e) {
       if (!mounted) return;
       setState(() {
         _initializing = false;
-        _camError = 'Kamera belum tersedia. Periksa izin kamera perangkat lalu coba lagi.';
+        _camError =
+            'Kamera belum tersedia. Periksa izin kamera perangkat lalu coba lagi.';
       });
     }
   }
@@ -547,8 +584,10 @@ class _ScanTabState extends State<_ScanTab> with WidgetsBindingObserver {
       return;
     }
     try {
-      final x = await ImagePicker()
-          .pickImage(source: ImageSource.gallery, imageQuality: 90);
+      final x = await ImagePicker().pickImage(
+        source: ImageSource.gallery,
+        imageQuality: 90,
+      );
       if (x == null) return;
       final f = File(x.path);
       setState(() => _frozen = f);
@@ -576,55 +615,73 @@ class _ScanTabState extends State<_ScanTab> with WidgetsBindingObserver {
       context: context,
       backgroundColor: _C.white,
       shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
-      builder: (_) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text('Ekspresi yang benar?',
-                  style: _t(16, 22, FontWeight.w700, _C.onSurface)),
-              const SizedBox(height: 4),
-              Text('Pilih ekspresi yang sesuai dengan wajahmu.',
-                  style: _t(12, 16, FontWeight.w400, _C.onSurfaceVariant)),
-              const SizedBox(height: 16),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder:
+          (_) => SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.all(20),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  for (final m in allEmotions)
-                    InkWell(
-                      borderRadius: BorderRadius.circular(999),
-                      onTap: () => Navigator.pop(context, m.key),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 14, vertical: 8),
-                        decoration: BoxDecoration(
-                          color: m.key == r.key
-                              ? _C.primaryFixed
-                              : _C.containerLow,
+                  Text(
+                    'Ekspresi yang benar?',
+                    style: _t(16, 22, FontWeight.w700, _C.onSurface),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    'Pilih ekspresi yang sesuai dengan wajahmu.',
+                    style: _t(12, 16, FontWeight.w400, _C.onSurfaceVariant),
+                  ),
+                  const SizedBox(height: 16),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      for (final m in allEmotions)
+                        InkWell(
                           borderRadius: BorderRadius.circular(999),
+                          onTap: () => Navigator.pop(context, m.key),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 8,
+                            ),
+                            decoration: BoxDecoration(
+                              color:
+                                  m.key == r.key
+                                      ? _C.primaryFixed
+                                      : _C.containerLow,
+                              borderRadius: BorderRadius.circular(999),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  m.emoji,
+                                  style: const TextStyle(fontSize: 18),
+                                ),
+                                const SizedBox(width: 6),
+                                Text(
+                                  m.label,
+                                  style: _t(
+                                    12,
+                                    16,
+                                    FontWeight.w600,
+                                    _C.onSurface,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
                         ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(m.emoji, style: const TextStyle(fontSize: 18)),
-                            const SizedBox(width: 6),
-                            Text(m.label,
-                                style: _t(12, 16, FontWeight.w600,
-                                    _C.onSurface)),
-                          ],
-                        ),
-                      ),
-                    ),
+                    ],
+                  ),
                 ],
               ),
-            ],
+            ),
           ),
-        ),
-      ),
     );
     if (picked == null || !mounted) return;
 
@@ -640,7 +697,10 @@ class _ScanTabState extends State<_ScanTab> with WidgetsBindingObserver {
     final id = _historyId;
     if (id != null) HistoryStore.instance.relabel(id, picked);
     EmotionApi.sendFeedback(
-        predicted: r.key, correct: false, corrected: picked);
+      predicted: r.key,
+      correct: false,
+      corrected: picked,
+    );
     _soon('Koreksi tersimpan, terima kasih!');
   }
 
@@ -654,9 +714,10 @@ class _ScanTabState extends State<_ScanTab> with WidgetsBindingObserver {
       final m = emotionMeta(r.key);
       final f = await ShareHelper.captureBoundary(_cardKey);
       await ShareHelper.shareFile(
-          f,
-          'Suasana hatiku hari ini: ${m.emoji} ${m.title}'
-          '${r.corrected ? '' : ' (${r.confidence}%)'} — Sensio AI');
+        f,
+        'Suasana hatiku hari ini: ${m.emoji} ${m.title}'
+        '${r.corrected ? '' : ' (${r.confidence}%)'} — Sensio AI',
+      );
     } catch (_) {
       _soon('Gagal membagikan hasil');
     }
@@ -723,28 +784,33 @@ class _ScanTabState extends State<_ScanTab> with WidgetsBindingObserver {
         ),
       ),
       child: Center(
-        child: _initializing
-            ? const CircularProgressIndicator()
-            : Padding(
-                padding: const EdgeInsets.all(24),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(Icons.videocam_off,
-                        size: 48, color: _C.onSurfaceVariant),
-                    const SizedBox(height: 8),
-                    Text(_camError ?? 'Kamera tidak tersedia',
+        child:
+            _initializing
+                ? const CircularProgressIndicator()
+                : Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        Icons.videocam_off,
+                        size: 48,
+                        color: _C.onSurfaceVariant,
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        _camError ?? 'Kamera tidak tersedia',
                         textAlign: TextAlign.center,
-                        style:
-                            _t(12, 16, FontWeight.w500, _C.onSurfaceVariant)),
-                    const SizedBox(height: 12),
-                    TextButton(
-                      onPressed: () => _initCamera(),
-                      child: const Text('Coba Lagi'),
-                    ),
-                  ],
+                        style: _t(12, 16, FontWeight.w500, _C.onSurfaceVariant),
+                      ),
+                      const SizedBox(height: 12),
+                      TextButton(
+                        onPressed: () => _initCamera(),
+                        child: const Text('Coba Lagi'),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
       ),
     );
   }
@@ -784,16 +850,17 @@ class _ScanTabState extends State<_ScanTab> with WidgetsBindingObserver {
                   _viewfinderTop(),
                   Expanded(
                     child: Center(
-                      child: _showGuide
-                          ? FittedBox(
-                              fit: BoxFit.scaleDown,
-                              child: SizedBox(
-                                width: 208,
-                                height: 256,
-                                child: _faceGuide(),
-                              ),
-                            )
-                          : const SizedBox.shrink(),
+                      child:
+                          _showGuide
+                              ? FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: SizedBox(
+                                  width: 208,
+                                  height: 256,
+                                  child: _faceGuide(),
+                                ),
+                              )
+                              : const SizedBox.shrink(),
                     ),
                   ),
                   _nameplate(),
@@ -831,8 +898,10 @@ class _ScanTabState extends State<_ScanTab> with WidgetsBindingObserver {
             children: [
               const _Ping(size: 8, color: _C.secondary),
               const SizedBox(width: 6),
-              Text('Sensor Aktif',
-                  style: _t(10, 14, FontWeight.w600, _C.secondary, ls: 0.3)),
+              Text(
+                'Sensor Aktif',
+                style: _t(10, 14, FontWeight.w600, _C.secondary, ls: 0.3),
+              ),
             ],
           ),
         ),
@@ -877,8 +946,10 @@ class _ScanTabState extends State<_ScanTab> with WidgetsBindingObserver {
             children: [
               const Icon(Icons.close, size: 14, color: _C.primary),
               const SizedBox(width: 4),
-              Text('Foto galeri',
-                  style: _t(10, 14, FontWeight.w700, _C.primary)),
+              Text(
+                'Foto galeri',
+                style: _t(10, 14, FontWeight.w700, _C.primary),
+              ),
             ],
           ),
         ),
@@ -893,16 +964,23 @@ class _ScanTabState extends State<_ScanTab> with WidgetsBindingObserver {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text('Live Deteksi AI',
-              style: _t(12, 16, FontWeight.w700, Colors.white).copyWith(
-                  shadows: const [Shadow(blurRadius: 4, color: Colors.black54)])),
+          Text(
+            'Live Deteksi AI',
+            style: _t(12, 16, FontWeight.w700, Colors.white).copyWith(
+              shadows: const [Shadow(blurRadius: 4, color: Colors.black54)],
+            ),
+          ),
           const SizedBox(height: 2),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
             decoration: BoxDecoration(
-                color: color, borderRadius: BorderRadius.circular(4)),
-            child: Text(text,
-                style: _t(9, 12, FontWeight.w800, Colors.white, ls: 0.5)),
+              color: color,
+              borderRadius: BorderRadius.circular(4),
+            ),
+            child: Text(
+              text,
+              style: _t(9, 12, FontWeight.w800, Colors.white, ls: 0.5),
+            ),
           ),
         ],
       ),
@@ -926,37 +1004,48 @@ class _ScanTabState extends State<_ScanTab> with WidgetsBindingObserver {
               const SizedBox.shrink()
             else
               _Bounce(
-              child: Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-                decoration: BoxDecoration(
-                  color: _C.surface.withOpacity(0.9),
-                  borderRadius: BorderRadius.circular(999),
-                  boxShadow: _shadowLg,
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(m?.emoji ?? '🔍',
-                        style: const TextStyle(fontSize: 20, height: 1)),
-                    const SizedBox(width: 8),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(m?.bubble ?? 'Mencari wajah…',
-                            style: _t(12, 16, FontWeight.w700, _C.primary)),
-                        Text(
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 6,
+                  ),
+                  decoration: BoxDecoration(
+                    color: _C.surface.withOpacity(0.9),
+                    borderRadius: BorderRadius.circular(999),
+                    boxShadow: _shadowLg,
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        m?.emoji ?? '🔍',
+                        style: const TextStyle(fontSize: 20, height: 1),
+                      ),
+                      const SizedBox(width: 8),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            m?.bubble ?? 'Mencari wajah…',
+                            style: _t(12, 16, FontWeight.w700, _C.primary),
+                          ),
+                          Text(
                             r == null
                                 ? 'Arahkan wajah ke kamera'
                                 : '${r.corrected ? 100 : r.confidence}% Akurasi',
-                            style: _t(11, 14, FontWeight.w500,
-                                _C.onSurfaceVariant)),
-                      ],
-                    ),
-                  ],
+                            style: _t(
+                              11,
+                              14,
+                              FontWeight.w500,
+                              _C.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
               ),
-            ),
             const Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [_Corner(2), _Corner(3)],
@@ -981,12 +1070,16 @@ class _ScanTabState extends State<_ScanTab> with WidgetsBindingObserver {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(name.toUpperCase(),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: _t(14, 18, FontWeight.w800, _C.onSurface, ls: 0.5)),
-          Text('Wajah Dikenali',
-              style: _t(10, 12, FontWeight.w600, _C.secondary)),
+          Text(
+            name.toUpperCase(),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: _t(14, 18, FontWeight.w800, _C.onSurface, ls: 0.5),
+          ),
+          Text(
+            'Wajah Dikenali',
+            style: _t(10, 12, FontWeight.w600, _C.secondary),
+          ),
         ],
       ),
     );
@@ -1019,9 +1112,10 @@ class _ScanTabState extends State<_ScanTab> with WidgetsBindingObserver {
               alignment: Alignment.center,
               children: [
                 _Ping(
-                    size: 64,
-                    color: _C.primaryContainer.withOpacity(0.2),
-                    core: false),
+                  size: 64,
+                  color: _C.primaryContainer.withOpacity(0.2),
+                  core: false,
+                ),
                 GestureDetector(
                   onTap: _pressShutter,
                   child: AnimatedScale(
@@ -1038,10 +1132,14 @@ class _ScanTabState extends State<_ScanTab> with WidgetsBindingObserver {
                       ),
                       child: Container(
                         decoration: const BoxDecoration(
-                            color: _C.primaryContainer,
-                            shape: BoxShape.circle),
-                        child: const Icon(Icons.photo_camera,
-                            size: 28, color: _C.onPrimary),
+                          color: _C.primaryContainer,
+                          shape: BoxShape.circle,
+                        ),
+                        child: const Icon(
+                          Icons.photo_camera,
+                          size: 28,
+                          color: _C.onPrimary,
+                        ),
                       ),
                     ),
                   ),
@@ -1055,13 +1153,18 @@ class _ScanTabState extends State<_ScanTab> with WidgetsBindingObserver {
               width: 48,
               height: 48,
               decoration: const BoxDecoration(
-                  color: _C.surfaceContainer, shape: BoxShape.circle),
+                color: _C.surfaceContainer,
+                shape: BoxShape.circle,
+              ),
               child: AnimatedRotation(
                 turns: _camTurns,
                 duration: const Duration(milliseconds: 400),
                 curve: Curves.easeInOut,
-                child: const Icon(Icons.cameraswitch,
-                    size: 24, color: _C.primary),
+                child: const Icon(
+                  Icons.cameraswitch,
+                  size: 24,
+                  color: _C.primary,
+                ),
               ),
             ),
           ),
@@ -1084,15 +1187,22 @@ class _ScanTabState extends State<_ScanTab> with WidgetsBindingObserver {
         ),
         child: Column(
           children: [
-            const Icon(Icons.face_retouching_natural,
-                size: 40, color: _C.primary),
+            const Icon(
+              Icons.face_retouching_natural,
+              size: 40,
+              color: _C.primary,
+            ),
             const SizedBox(height: 8),
-            Text('Belum ada hasil',
-                style: _t(14, 20, FontWeight.w700, _C.onSurface)),
+            Text(
+              'Belum ada hasil',
+              style: _t(14, 20, FontWeight.w700, _C.onSurface),
+            ),
             const SizedBox(height: 2),
-            Text('Arahkan wajah ke kamera atau ambil foto untuk memulai.',
-                textAlign: TextAlign.center,
-                style: _t(12, 16, FontWeight.w400, _C.onSurfaceVariant)),
+            Text(
+              'Arahkan wajah ke kamera atau ambil foto untuk memulai.',
+              textAlign: TextAlign.center,
+              style: _t(12, 16, FontWeight.w400, _C.onSurfaceVariant),
+            ),
           ],
         ),
       );
@@ -1134,25 +1244,47 @@ class _ScanTabState extends State<_ScanTab> with WidgetsBindingObserver {
                                 shape: BoxShape.circle,
                                 boxShadow: _shadowSm,
                               ),
-                              child: Text(m.emoji,
-                                  style: const TextStyle(
-                                      fontSize: 30, height: 1.1)),
+                              child: Text(
+                                m.emoji,
+                                style: const TextStyle(
+                                  fontSize: 30,
+                                  height: 1.1,
+                                ),
+                              ),
                             ),
                             const SizedBox(width: 12),
                             Expanded(
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text('HASIL PALING DOMINAN',
-                                      style: _t(10, 14, FontWeight.w700,
-                                          _C.secondary,
-                                          ls: 0.5)),
-                                  Text(m.title,
-                                      style: _t(20, 26, FontWeight.w700,
-                                          _C.onSurface)),
-                                  Text(m.desc,
-                                      style: _t(12, 16, FontWeight.w400,
-                                          _C.onSurfaceVariant)),
+                                  Text(
+                                    'HASIL PALING DOMINAN',
+                                    style: _t(
+                                      10,
+                                      14,
+                                      FontWeight.w700,
+                                      _C.secondary,
+                                      ls: 0.5,
+                                    ),
+                                  ),
+                                  Text(
+                                    m.title,
+                                    style: _t(
+                                      20,
+                                      26,
+                                      FontWeight.w700,
+                                      _C.onSurface,
+                                    ),
+                                  ),
+                                  Text(
+                                    m.desc,
+                                    style: _t(
+                                      12,
+                                      16,
+                                      FontWeight.w400,
+                                      _C.onSurfaceVariant,
+                                    ),
+                                  ),
                                 ],
                               ),
                             ),
@@ -1163,25 +1295,30 @@ class _ScanTabState extends State<_ScanTab> with WidgetsBindingObserver {
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.end,
                         children: [
-                          Text(r.corrected ? 'Dikoreksi' : '${r.confidence}%',
-                              style:
-                                  _t(18, 26, FontWeight.w700, _C.primary)),
                           Text(
-                              r.corrected
-                                  ? 'oleh kamu'
-                                  : 'Tingkat\nKeyakinan',
-                              textAlign: TextAlign.right,
-                              style: _t(10, 12, FontWeight.w500,
-                                  _C.onSurfaceVariant)),
+                            r.corrected ? 'Dikoreksi' : '${r.confidence}%',
+                            style: _t(18, 26, FontWeight.w700, _C.primary),
+                          ),
+                          Text(
+                            r.corrected ? 'oleh kamu' : 'Tingkat\nKeyakinan',
+                            textAlign: TextAlign.right,
+                            style: _t(
+                              10,
+                              12,
+                              FontWeight.w500,
+                              _C.onSurfaceVariant,
+                            ),
+                          ),
                         ],
                       ),
                     ],
                   ),
                   if (r.others.isNotEmpty) ...[
                     const SizedBox(height: 16),
-                    Text('Kemungkinan Lainnya',
-                        style: _t(11, 14, FontWeight.w600,
-                            _C.onSurfaceVariant)),
+                    Text(
+                      'Kemungkinan Lainnya',
+                      style: _t(11, 14, FontWeight.w600, _C.onSurfaceVariant),
+                    ),
                     const SizedBox(height: 8),
                     for (var i = 0; i < r.others.length; i++) ...[
                       if (i > 0) const SizedBox(height: 8),
@@ -1210,9 +1347,11 @@ class _ScanTabState extends State<_ScanTab> with WidgetsBindingObserver {
               Text(m.emoji, style: const TextStyle(fontSize: 14)),
               const SizedBox(width: 6),
               Expanded(
-                child: Text(m.label,
-                    overflow: TextOverflow.ellipsis,
-                    style: _t(12, 16, FontWeight.w500, _C.onSurface)),
+                child: Text(
+                  m.label,
+                  overflow: TextOverflow.ellipsis,
+                  style: _t(12, 16, FontWeight.w500, _C.onSurface),
+                ),
               ),
             ],
           ),
@@ -1243,9 +1382,11 @@ class _ScanTabState extends State<_ScanTab> with WidgetsBindingObserver {
         const SizedBox(width: 12),
         SizedBox(
           width: 40,
-          child: Text('${o.percent}%',
-              textAlign: TextAlign.right,
-              style: _t(11, 14, FontWeight.w600, _C.onSurfaceVariant)),
+          child: Text(
+            '${o.percent}%',
+            textAlign: TextAlign.right,
+            style: _t(11, 14, FontWeight.w600, _C.onSurfaceVariant),
+          ),
         ),
       ],
     );
@@ -1266,13 +1407,17 @@ class _ScanTabState extends State<_ScanTab> with WidgetsBindingObserver {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Expanded(
-                child: Text('Apakah analisis ini akurat?',
-                    style: _t(12, 16, FontWeight.w600, _C.onSurface)),
+                child: Text(
+                  'Apakah analisis ini akurat?',
+                  style: _t(12, 16, FontWeight.w600, _C.onSurface),
+                ),
               ),
               GestureDetector(
                 onTap: _manualCorrection,
-                child: Text('Koreksi Manual',
-                    style: _t(11, 14, FontWeight.w700, _C.primary)),
+                child: Text(
+                  'Koreksi Manual',
+                  style: _t(11, 14, FontWeight.w700, _C.primary),
+                ),
               ),
             ],
           ),
@@ -1313,8 +1458,12 @@ class _ScanTabState extends State<_ScanTab> with WidgetsBindingObserver {
                     ? 'Hore! Terima kasih konfirmasinya ✨'
                     : 'Catatan tersimpan! Kamu juga bisa pakai Koreksi Manual.',
                 textAlign: TextAlign.center,
-                style: _t(12, 16, FontWeight.w500,
-                    _vote! ? _C.secondary : _C.onSurfaceVariant),
+                style: _t(
+                  12,
+                  16,
+                  FontWeight.w500,
+                  _vote! ? _C.secondary : _C.onSurfaceVariant,
+                ),
               ),
             ),
           ],
@@ -1348,9 +1497,11 @@ class _ScanTabState extends State<_ScanTab> with WidgetsBindingObserver {
             Icon(icon, size: 18, color: iconColor),
             const SizedBox(width: 6),
             Flexible(
-              child: Text(label,
-                  overflow: TextOverflow.ellipsis,
-                  style: _t(12, 16, FontWeight.w600, textColor)),
+              child: Text(
+                label,
+                overflow: TextOverflow.ellipsis,
+                style: _t(12, 16, FontWeight.w600, textColor),
+              ),
             ),
           ],
         ),
@@ -1366,7 +1517,9 @@ class _ScanTabState extends State<_ScanTab> with WidgetsBindingObserver {
           width: double.infinity,
           child: DecoratedBox(
             decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(12), boxShadow: _shadowMd),
+              borderRadius: BorderRadius.circular(12),
+              boxShadow: _shadowMd,
+            ),
             child: Material(
               color: _C.primaryContainer,
               borderRadius: BorderRadius.circular(12),
@@ -1380,8 +1533,10 @@ class _ScanTabState extends State<_ScanTab> with WidgetsBindingObserver {
                     children: [
                       const Icon(Icons.send, size: 20, color: _C.onPrimary),
                       const SizedBox(width: 8),
-                      Text('Simpan & Bagikan Hasil',
-                          style: _t(16, 24, FontWeight.w600, _C.onPrimary)),
+                      Text(
+                        'Simpan & Bagikan Hasil',
+                        style: _t(16, 24, FontWeight.w600, _C.onPrimary),
+                      ),
                     ],
                   ),
                 ),
@@ -1403,11 +1558,16 @@ class _ScanTabState extends State<_ScanTab> with WidgetsBindingObserver {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Icon(Icons.add_reaction_outlined,
-                        size: 20, color: _C.primary),
+                    const Icon(
+                      Icons.add_reaction_outlined,
+                      size: 20,
+                      color: _C.primary,
+                    ),
                     const SizedBox(width: 8),
-                    Text('Simpan Sebagai Stiker Emoji',
-                        style: _t(14, 20, FontWeight.w700, _C.primary)),
+                    Text(
+                      'Simpan Sebagai Stiker Emoji',
+                      style: _t(14, 20, FontWeight.w700, _C.primary),
+                    ),
                   ],
                 ),
               ),
@@ -1465,9 +1625,10 @@ class _Ping extends StatefulWidget {
 }
 
 class _PingState extends State<_Ping> with SingleTickerProviderStateMixin {
-  late final AnimationController _c =
-      AnimationController(vsync: this, duration: const Duration(seconds: 1))
-        ..repeat();
+  late final AnimationController _c = AnimationController(
+    vsync: this,
+    duration: const Duration(seconds: 1),
+  )..repeat();
 
   @override
   void dispose() {
@@ -1486,13 +1647,14 @@ class _PingState extends State<_Ping> with SingleTickerProviderStateMixin {
         children: [
           AnimatedBuilder(
             animation: _c,
-            builder: (_, __) => Opacity(
-              opacity: (1 - _c.value).clamp(0.0, 1.0),
-              child: Transform.scale(
-                scale: 1 + _c.value,
-                child: Container(decoration: dot),
-              ),
-            ),
+            builder:
+                (_, __) => Opacity(
+                  opacity: (1 - _c.value).clamp(0.0, 1.0),
+                  child: Transform.scale(
+                    scale: 1 + _c.value,
+                    child: Container(decoration: dot),
+                  ),
+                ),
           ),
           if (widget.core) Container(decoration: dot),
         ],
@@ -1512,8 +1674,9 @@ class _Bounce extends StatefulWidget {
 
 class _BounceState extends State<_Bounce> with SingleTickerProviderStateMixin {
   late final AnimationController _c = AnimationController(
-      vsync: this, duration: const Duration(milliseconds: 700))
-    ..repeat(reverse: true);
+    vsync: this,
+    duration: const Duration(milliseconds: 700),
+  )..repeat(reverse: true);
 
   @override
   void dispose() {
@@ -1525,10 +1688,11 @@ class _BounceState extends State<_Bounce> with SingleTickerProviderStateMixin {
   Widget build(BuildContext context) {
     return AnimatedBuilder(
       animation: _c,
-      builder: (_, child) => Transform.translate(
-        offset: Offset(0, -8 * Curves.easeInOut.transform(_c.value)),
-        child: child,
-      ),
+      builder:
+          (_, child) => Transform.translate(
+            offset: Offset(0, -8 * Curves.easeInOut.transform(_c.value)),
+            child: child,
+          ),
       child: widget.child,
     );
   }
@@ -1570,16 +1734,18 @@ class _CornerPainter extends CustomPainter {
         canvas.scale(-1, -1);
         break;
     }
-    final paint = Paint()
-      ..color = _C.primaryContainer
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 3
-      ..strokeCap = StrokeCap.round;
-    final path = Path()
-      ..moveTo(1.5, size.height)
-      ..lineTo(1.5, 12)
-      ..quadraticBezierTo(1.5, 1.5, 12, 1.5)
-      ..lineTo(size.width, 1.5);
+    final paint =
+        Paint()
+          ..color = _C.primaryContainer
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 3
+          ..strokeCap = StrokeCap.round;
+    final path =
+        Path()
+          ..moveTo(1.5, size.height)
+          ..lineTo(1.5, 12)
+          ..quadraticBezierTo(1.5, 1.5, 12, 1.5)
+          ..lineTo(size.width, 1.5);
     canvas.drawPath(path, paint);
     canvas.restore();
   }

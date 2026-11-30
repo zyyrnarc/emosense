@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../../data/stores/auth_store.dart';
 import 'login.dart';
-import '../pages/user/user_home_page.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/routers/app_routers.dart';
 
 class RegisterPage extends StatefulWidget {
   const RegisterPage({super.key});
@@ -53,8 +53,7 @@ class _RegisterPageState extends State<RegisterPage> {
 
     if (s.isEmpty) return 'Email wajib diisi';
 
-    final ok = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
-        .hasMatch(s);
+    final ok = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(s);
 
     return ok ? null : 'Format email tidak valid';
   }
@@ -129,16 +128,12 @@ class _RegisterPageState extends State<RegisterPage> {
       final user = AuthStore.currentUser;
 
       if (user == null) {
-        throw StateError(
-          'Akun berhasil dibuat tetapi sesi tidak tersedia.',
-        );
+        throw StateError('Akun berhasil dibuat tetapi sesi tidak tersedia.');
       }
 
-      Navigator.pushAndRemoveUntil(
+      Navigator.pushNamedAndRemoveUntil(
         context,
-        MaterialPageRoute(
-          builder: (_) => UserHomePage(user: user),
-        ),
+        AppRoutes.dashboard,
         (_) => false,
       );
     } catch (e) {
@@ -154,11 +149,7 @@ class _RegisterPageState extends State<RegisterPage> {
     }
   }
 
-  InputDecoration _dec(
-    String hint,
-    IconData icon, {
-    Widget? suffix,
-  }) {
+  InputDecoration _dec(String hint, IconData icon, {Widget? suffix}) {
     OutlineInputBorder border(Color c, [double w = 1]) {
       return OutlineInputBorder(
         borderRadius: BorderRadius.circular(8),
@@ -168,21 +159,12 @@ class _RegisterPageState extends State<RegisterPage> {
 
     return InputDecoration(
       hintText: hint,
-      hintStyle: AppText.bodyMd(
-        AppColors.outline.withOpacity(0.7),
-      ),
-      prefixIcon: Icon(
-        icon,
-        size: 20,
-        color: AppColors.outline,
-      ),
+      hintStyle: AppText.bodyMd(AppColors.outline.withOpacity(0.7)),
+      prefixIcon: Icon(icon, size: 20, color: AppColors.outline),
       suffixIcon: suffix,
       filled: true,
       fillColor: AppColors.surfaceContainerLow,
-      contentPadding: const EdgeInsets.symmetric(
-        vertical: 12,
-        horizontal: 12,
-      ),
+      contentPadding: const EdgeInsets.symmetric(vertical: 12, horizontal: 12),
       border: border(Colors.transparent),
       enabledBorder: border(Colors.transparent),
       focusedBorder: border(AppColors.primary, 2),
@@ -193,25 +175,16 @@ class _RegisterPageState extends State<RegisterPage> {
   }
 
   TextStyle get _labelMd =>
-      AppText.labelSm().copyWith(
-        fontSize: 12,
-        height: 16 / 12,
-      );
+      AppText.labelSm().copyWith(fontSize: 12, height: 16 / 12);
 
-  Widget _eyeButton(
-    bool hidden,
-    VoidCallback onTap,
-  ) =>
-      IconButton(
-        icon: Icon(
-          hidden
-              ? Icons.visibility_outlined
-              : Icons.visibility_off_outlined,
-          size: 18,
-          color: AppColors.outline,
-        ),
-        onPressed: onTap,
-      );
+  Widget _eyeButton(bool hidden, VoidCallback onTap) => IconButton(
+    icon: Icon(
+      hidden ? Icons.visibility_outlined : Icons.visibility_off_outlined,
+      size: 18,
+      color: AppColors.outline,
+    ),
+    onPressed: onTap,
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -231,12 +204,7 @@ class _RegisterPageState extends State<RegisterPage> {
       AppColors.secondary,
     ];
 
-    final strengthTexts = [
-      '-',
-      'Lemah',
-      'Sedang',
-      'Sangat Kuat',
-    ];
+    final strengthTexts = ['-', 'Lemah', 'Sedang', 'Sangat Kuat'];
 
     return Scaffold(
       appBar: AppBar(
@@ -277,9 +245,7 @@ class _RegisterPageState extends State<RegisterPage> {
                 children: const [
                   TextSpan(
                     text: 'Sense',
-                    style: TextStyle(
-                      color: AppColors.primary,
-                    ),
+                    style: TextStyle(color: AppColors.primary),
                   ),
                 ],
               ),
@@ -319,10 +285,7 @@ class _RegisterPageState extends State<RegisterPage> {
             children: [
               // Judul dan badge peran
               Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 8,
-                  vertical: 4,
-                ),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
                   color: AppColors.secondaryContainer.withOpacity(0.3),
                   borderRadius: BorderRadius.circular(999),
@@ -348,18 +311,13 @@ class _RegisterPageState extends State<RegisterPage> {
 
               const SizedBox(height: 8),
 
-              Text(
-                'Buat Akun Pengguna',
-                style: AppText.headlineXlMobile(),
-              ),
+              Text('Buat Akun Pengguna', style: AppText.headlineXlMobile()),
 
               const SizedBox(height: 4),
 
               Text(
                 'Bergabung untuk melacak ekspresi & suasana hatimu setiap hari.',
-                style: AppText.bodyMd(
-                  AppColors.onSurfaceVariant,
-                ),
+                style: AppText.bodyMd(AppColors.onSurfaceVariant),
               ),
 
               const SizedBox(height: 24),
@@ -379,8 +337,7 @@ class _RegisterPageState extends State<RegisterPage> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Row(
-                        mainAxisAlignment:
-                            MainAxisAlignment.spaceBetween,
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Text(
                             'Informasi Pendaftaran',
@@ -444,11 +401,8 @@ class _RegisterPageState extends State<RegisterPage> {
                       TextFormField(
                         controller: _nameC,
                         textInputAction: TextInputAction.next,
-                        textCapitalization:
-                            TextCapitalization.words,
-                        autofillHints: const [
-                          AutofillHints.name,
-                        ],
+                        textCapitalization: TextCapitalization.words,
+                        autofillHints: const [AutofillHints.name],
                         style: AppText.bodyMd(),
                         validator: _validateName,
                         decoration: _dec(
@@ -465,36 +419,24 @@ class _RegisterPageState extends State<RegisterPage> {
 
                       TextFormField(
                         controller: _emailC,
-                        keyboardType:
-                            TextInputType.emailAddress,
+                        keyboardType: TextInputType.emailAddress,
                         textInputAction: TextInputAction.next,
-                        autofillHints: const [
-                          AutofillHints.email,
-                        ],
+                        autofillHints: const [AutofillHints.email],
                         style: AppText.bodyMd(),
                         validator: _validateEmail,
-                        decoration: _dec(
-                          'nama@email.com',
-                          Icons.mail_outline,
-                        ),
+                        decoration: _dec('nama@email.com', Icons.mail_outline),
                       ),
 
                       const SizedBox(height: 16),
 
                       // Password dan indikator kekuatan
                       Row(
-                        mainAxisAlignment:
-                            MainAxisAlignment.spaceBetween,
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text(
-                            'Buat Password',
-                            style: _labelMd,
-                          ),
+                          Text('Buat Password', style: _labelMd),
                           Text(
                             'Kekuatan: ${strengthTexts[level]}',
-                            style: AppText.labelSm(
-                              strengthLabelColors[level],
-                            ),
+                            style: AppText.labelSm(strengthLabelColors[level]),
                           ),
                         ],
                       ),
@@ -505,9 +447,7 @@ class _RegisterPageState extends State<RegisterPage> {
                         controller: _passC,
                         obscureText: _hidePass,
                         textInputAction: TextInputAction.next,
-                        autofillHints: const [
-                          AutofillHints.newPassword,
-                        ],
+                        autofillHints: const [AutofillHints.newPassword],
                         style: AppText.bodyMd(),
                         validator: _validatePass,
                         onChanged: (_) => setState(() {}),
@@ -516,9 +456,7 @@ class _RegisterPageState extends State<RegisterPage> {
                           Icons.vpn_key_outlined,
                           suffix: _eyeButton(
                             _hidePass,
-                            () => setState(
-                              () => _hidePass = !_hidePass,
-                            ),
+                            () => setState(() => _hidePass = !_hidePass),
                           ),
                         ),
                       ),
@@ -528,21 +466,17 @@ class _RegisterPageState extends State<RegisterPage> {
                       Row(
                         children: [
                           for (var i = 0; i < 3; i++) ...[
-                            if (i > 0)
-                              const SizedBox(width: 4),
+                            if (i > 0) const SizedBox(width: 4),
                             Expanded(
                               child: AnimatedContainer(
-                                duration: const Duration(
-                                  milliseconds: 200,
-                                ),
+                                duration: const Duration(milliseconds: 200),
                                 height: 4,
                                 decoration: BoxDecoration(
-                                  color: i < level
-                                      ? strengthColors[level]
-                                      : AppColors
-                                          .surfaceContainerHighest,
-                                  borderRadius:
-                                      BorderRadius.circular(999),
+                                  color:
+                                      i < level
+                                          ? strengthColors[level]
+                                          : AppColors.surfaceContainerHighest,
+                                  borderRadius: BorderRadius.circular(999),
                                 ),
                               ),
                             ),
@@ -553,10 +487,7 @@ class _RegisterPageState extends State<RegisterPage> {
                       const SizedBox(height: 16),
 
                       // Konfirmasi password
-                      Text(
-                        'Konfirmasi Password',
-                        style: _labelMd,
-                      ),
+                      Text('Konfirmasi Password', style: _labelMd),
                       const SizedBox(height: 4),
 
                       TextFormField(
@@ -571,9 +502,7 @@ class _RegisterPageState extends State<RegisterPage> {
                           Icons.check_circle_outline,
                           suffix: _eyeButton(
                             _hideConfirm,
-                            () => setState(
-                              () => _hideConfirm = !_hideConfirm,
-                            ),
+                            () => setState(() => _hideConfirm = !_hideConfirm),
                           ),
                         ),
                       ),
@@ -583,41 +512,38 @@ class _RegisterPageState extends State<RegisterPage> {
                       // Persetujuan
                       GestureDetector(
                         behavior: HitTestBehavior.opaque,
-                        onTap: () => setState(() {
-                          _agree = !_agree;
-                          if (_agree) _termsError = false;
-                        }),
+                        onTap:
+                            () => setState(() {
+                              _agree = !_agree;
+                              if (_agree) _termsError = false;
+                            }),
                         child: Row(
-                          crossAxisAlignment:
-                              CrossAxisAlignment.start,
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             AnimatedContainer(
-                              duration: const Duration(
-                                milliseconds: 150,
-                              ),
+                              duration: const Duration(milliseconds: 150),
                               margin: const EdgeInsets.only(top: 2),
                               width: 20,
                               height: 20,
                               decoration: BoxDecoration(
-                                color: _agree
-                                    ? AppColors.primary
-                                    : AppColors.surfaceContainerHigh,
-                                borderRadius:
-                                    BorderRadius.circular(6),
-                                border: _termsError
-                                    ? Border.all(
-                                        color: _error,
-                                        width: 1.5,
-                                      )
-                                    : null,
+                                color:
+                                    _agree
+                                        ? AppColors.primary
+                                        : AppColors.surfaceContainerHigh,
+                                borderRadius: BorderRadius.circular(6),
+                                border:
+                                    _termsError
+                                        ? Border.all(color: _error, width: 1.5)
+                                        : null,
                               ),
-                              child: _agree
-                                  ? const Icon(
-                                      Icons.check,
-                                      size: 16,
-                                      color: AppColors.onPrimary,
-                                    )
-                                  : null,
+                              child:
+                                  _agree
+                                      ? const Icon(
+                                        Icons.check,
+                                        size: 16,
+                                        color: AppColors.onPrimary,
+                                      )
+                                      : null,
                             ),
 
                             const SizedBox(width: 8),
@@ -629,26 +555,19 @@ class _RegisterPageState extends State<RegisterPage> {
                                     AppColors.onSurfaceVariant,
                                   ),
                                   children: [
-                                    const TextSpan(
-                                      text: 'Saya menyetujui ',
-                                    ),
+                                    const TextSpan(text: 'Saya menyetujui '),
                                     TextSpan(
                                       text: 'Ketentuan Layanan',
-                                      style: AppText.labelSm(
-                                        AppColors.primary,
-                                      ),
+                                      style: AppText.labelSm(AppColors.primary),
                                     ),
                                     const TextSpan(text: ' & '),
                                     TextSpan(
-                                      text:
-                                          'Kebijakan Privasi Data Wajah',
+                                      text: 'Kebijakan Privasi Data Wajah',
                                       style: AppText.labelSm(
                                         AppColors.secondary,
                                       ),
                                     ),
-                                    const TextSpan(
-                                      text: ' EmoSense.',
-                                    ),
+                                    const TextSpan(text: ' EmoSense.'),
                                   ],
                                 ),
                               ),
@@ -679,32 +598,28 @@ class _RegisterPageState extends State<RegisterPage> {
                             boxShadow: AppShadows.md,
                           ),
                           child: Material(
-                            color: _loading
-                                ? AppColors.primary.withOpacity(0.6)
-                                : AppColors.primary,
+                            color:
+                                _loading
+                                    ? AppColors.primary.withOpacity(0.6)
+                                    : AppColors.primary,
                             borderRadius: BorderRadius.circular(8),
                             child: InkWell(
-                              borderRadius:
-                                  BorderRadius.circular(8),
+                              borderRadius: BorderRadius.circular(8),
                               onTap: _loading ? null : _submit,
                               child: Padding(
-                                padding:
-                                    const EdgeInsets.symmetric(
+                                padding: const EdgeInsets.symmetric(
                                   vertical: 12,
                                 ),
                                 child: Row(
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.center,
+                                  mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
                                     if (_loading)
                                       const SizedBox(
                                         width: 20,
                                         height: 20,
-                                        child:
-                                            CircularProgressIndicator(
+                                        child: CircularProgressIndicator(
                                           strokeWidth: 2,
-                                          color:
-                                              AppColors.onPrimary,
+                                          color: AppColors.onPrimary,
                                         ),
                                       )
                                     else ...[
@@ -738,28 +653,24 @@ class _RegisterPageState extends State<RegisterPage> {
               // Link ke Login
               Center(
                 child: Wrap(
-                  crossAxisAlignment:
-                      WrapCrossAlignment.center,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     Text(
                       'Sudah punya akun?',
-                      style: AppText.bodyMd(
-                        AppColors.onSurfaceVariant,
-                      ),
+                      style: AppText.bodyMd(AppColors.onSurfaceVariant),
                     ),
                     const SizedBox(width: 4),
                     GestureDetector(
-                      onTap: () => Navigator.pushReplacement(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => const LoginPage(),
-                        ),
-                      ),
+                      onTap:
+                          () => Navigator.pushReplacement(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => const LoginPage(),
+                            ),
+                          ),
                       child: Text(
                         'Masuk di Sini',
-                        style: AppText.labelLg(
-                          AppColors.primary,
-                        ),
+                        style: AppText.labelLg(AppColors.primary),
                       ),
                     ),
                   ],

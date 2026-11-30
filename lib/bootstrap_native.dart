@@ -9,9 +9,12 @@ Future<void> start() async {
   WidgetsFlutterBinding.ensureInitialized();
   await AuthStore.initialize();
   await AppSettings.instance.load();
-  runApp(EmoSenseApp(
-    initialRoute: AuthStore.currentUser == null
-        ? AppRoutes.welcome
-        : AppRoutes.dashboard,
-  ));
+  runApp(
+    EmoSenseApp(
+      initialRoute: AppRoutes.initialRoute(
+        hasAccount: AuthStore.hasUsers,
+        isSignedIn: AuthStore.currentUser != null,
+      ),
+    ),
+  );
 }
