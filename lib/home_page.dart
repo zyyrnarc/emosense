@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'auth_store.dart';
 import 'main.dart';
+import 'camera_page.dart';
 
 class HomePage extends StatelessWidget {
   const HomePage({super.key, required this.user});
@@ -82,7 +83,13 @@ class HomePage extends StatelessWidget {
             _HomeTile(
               icon: Icons.camera_alt_outlined,
               title: 'Deteksi ekspresi',
-              subtitle: 'Fitur kamera akan tersedia setelah integrasi',
+              subtitle: 'Buka kamera untuk mendeteksi ekspresi wajah',
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const CameraPage()),
+                );
+              },
             ),
           ],
         ),
@@ -96,17 +103,20 @@ class _HomeTile extends StatelessWidget {
     required this.icon,
     required this.title,
     required this.subtitle,
+    this.onTap,
   });
 
   final IconData icon;
   final String title;
   final String subtitle;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     return Card(
       color: C.white,
       child: ListTile(
+        onTap: onTap,
         leading: CircleAvatar(
           backgroundColor: C.primaryFixed,
           child: Icon(icon, color: C.primary),

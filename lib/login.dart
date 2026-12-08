@@ -17,6 +17,7 @@ class _LoginPageState extends State<LoginPage> {
   final _email = TextEditingController();
   final _password = TextEditingController();
   bool _hidePassword = true;
+  bool _loading = false;
   String? _error;
 
   @override
@@ -26,22 +27,40 @@ class _LoginPageState extends State<LoginPage> {
     super.dispose();
   }
 
-  void _submit() {
+  Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
-    final user = AuthStore.signIn(email: _email.text, password: _password.text);
-    if (user == null) {
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    try {
+      final user = await AuthStore.signIn(
+        email: _email.text,
+        password: _password.text,
+      );
+      if (!mounted) return;
+      if (user == null) {
+        setState(() => _error = 'Email atau password salah.');
+        return;
+      }
+      Navigator.pushAndRemoveUntil(
+        context,
+        MaterialPageRoute(builder: (_) => HomePage(user: user)),
+        (_) => false,
+      );
+    } catch (error, stackTrace) {
+      debugPrint('Login gagal: $error\n$stackTrace');
+      if (!mounted) return;
       setState(
         () =>
             _error =
-                'Email atau password salah. Pastikan akun sudah terdaftar di sesi ini.',
+                error is AuthException
+                    ? error.message
+                    : 'Login gagal karena terjadi kesalahan.',
       );
-      return;
+    } finally {
+      if (mounted) setState(() => _loading = false);
     }
-    Navigator.pushAndRemoveUntil(
-      context,
-      MaterialPageRoute(builder: (_) => HomePage(user: user)),
-      (_) => false,
-    );
   }
 
   @override
@@ -126,10 +145,19 @@ class _LoginPageState extends State<LoginPage> {
                   ),
                   const SizedBox(height: 24),
                   FilledButton(
-                    onPressed: _submit,
-                    child: const Padding(
-                      padding: EdgeInsets.all(14),
-                      child: Text('Masuk'),
+                    onPressed: _loading ? null : _submit,
+                    child: Padding(
+                      padding: const EdgeInsets.all(14),
+                      child:
+                          _loading
+                              ? const SizedBox(
+                                width: 20,
+                                height: 20,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                ),
+                              )
+                              : const Text('Masuk'),
                     ),
                   ),
                   const SizedBox(height: 12),

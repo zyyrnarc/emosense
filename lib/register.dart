@@ -94,7 +94,7 @@ class _RegisterPageState extends State<RegisterPage> {
     });
 
     try {
-      final created = AuthStore.register(
+      final created = await AuthStore.register(
         name: _nameC.text,
         email: _emailC.text,
         password: _passC.text,
@@ -116,9 +116,16 @@ class _RegisterPageState extends State<RegisterPage> {
         context,
         MaterialPageRoute(builder: (_) => const LoginPage()),
       );
-    } catch (e) {
+    } catch (error, stackTrace) {
+      debugPrint('Pendaftaran gagal: $error\n$stackTrace');
       if (!mounted) return;
-      setState(() => _serverError = 'Pendaftaran gagal. Coba lagi nanti.');
+      setState(
+        () =>
+            _serverError =
+                error is AuthException
+                    ? error.message
+                    : 'Pendaftaran gagal karena terjadi kesalahan.',
+      );
     } finally {
       if (mounted) setState(() => _loading = false);
     }

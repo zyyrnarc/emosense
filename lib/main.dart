@@ -5,7 +5,9 @@ import 'package:google_fonts/google_fonts.dart';
 import 'login.dart';
 import 'register.dart';
 
-void main() => runApp(const EmoSenseApp());
+void main() {
+  runApp(const EmoSenseApp());
+}
 
 // ───────────────────────── Warna (dari desain Stitch) ─────────────────────────
 class C {
