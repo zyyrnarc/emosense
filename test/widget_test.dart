@@ -8,23 +8,45 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:emosense/main.dart';
+import 'package:emosense/app.dart';
+import 'package:emosense/core/routers/app_routers.dart';
+import 'package:emosense/core/constants/app_strings.dart';
+import 'package:camera/camera.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const EmoSenseApp());
+  testWidgets('first launch shows the welcome page without a camera', (
+    WidgetTester tester,
+  ) async {
+    final initialRoute = AppRoutes.initialRoute(
+      hasAccount: false,
+      isSignedIn: false,
+    );
+    await tester.pumpWidget(EmoSenseApp(initialRoute: initialRoute));
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
-
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
-
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    expect(find.text(AppStrings.ctaStart), findsOneWidget);
+    expect(find.byType(CameraPreview), findsNothing);
   });
+
+  test('startup routes depend on saved account and active session', () {
+    expect(
+      AppRoutes.initialRoute(hasAccount: false, isSignedIn: false),
+      AppRoutes.welcome,
+    );
+    expect(
+      AppRoutes.initialRoute(hasAccount: true, isSignedIn: false),
+      AppRoutes.login,
+    );
+    expect(
+      AppRoutes.initialRoute(hasAccount: true, isSignedIn: true),
+      AppRoutes.dashboard,
+    );
+  });
+
+  testWidgets('user login route opens the user login page', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(const EmoSenseApp(initialRoute: AppRoutes.login));
+    expect(find.text('Selamat datang kembali'), findsOneWidget);
+  });
+
 }
