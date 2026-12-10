@@ -140,7 +140,7 @@ class _RegisterPageState extends State<RegisterPage> {
       if (!mounted) return;
 
       setState(() {
-        _serverError = 'Pendaftaran gagal. Coba lagi nanti.';
+        _serverError = 'Pendaftaran gagal: $e';
       });
     } finally {
       if (mounted) {
@@ -159,7 +159,7 @@ class _RegisterPageState extends State<RegisterPage> {
 
     return InputDecoration(
       hintText: hint,
-      hintStyle: AppText.bodyMd(AppColors.outline.withOpacity(0.7)),
+      hintStyle: AppText.bodyMd(AppColors.outline.withValues(alpha: 0.7)),
       prefixIcon: Icon(icon, size: 20, color: AppColors.outline),
       suffixIcon: suffix,
       filled: true,
@@ -287,7 +287,7 @@ class _RegisterPageState extends State<RegisterPage> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
-                  color: AppColors.secondaryContainer.withOpacity(0.3),
+                  color: AppColors.secondaryContainer.withValues(alpha: 0.3),
                   borderRadius: BorderRadius.circular(999),
                 ),
                 child: Row(
@@ -600,7 +600,7 @@ class _RegisterPageState extends State<RegisterPage> {
                           child: Material(
                             color:
                                 _loading
-                                    ? AppColors.primary.withOpacity(0.6)
+                                    ? AppColors.primary.withValues(alpha: 0.6)
                                     : AppColors.primary,
                             borderRadius: BorderRadius.circular(8),
                             child: InkWell(

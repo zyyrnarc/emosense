@@ -55,9 +55,9 @@ class BrandHeader extends StatelessWidget {
                     begin: Alignment.bottomLeft,
                     end: Alignment.topRight,
                     colors: [
-                      AppColors.primary.withOpacity(0.2),
+                      AppColors.primary.withValues(alpha: 0.2),
                       AppColors.surfaceContainerHigh,
-                      AppColors.secondaryFixed.withOpacity(0.3),
+                      AppColors.secondaryFixed.withValues(alpha: 0.3),
                     ],
                   ),
                 ),

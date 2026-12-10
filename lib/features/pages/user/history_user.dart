@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 import 'dart:math' as math;
 
@@ -52,14 +53,14 @@ TextStyle _t(
 
 final List<BoxShadow> _shadowSm = [
   BoxShadow(
-    color: Colors.black.withOpacity(0.05),
+    color: Colors.black.withValues(alpha: 0.05),
     blurRadius: 2,
     offset: const Offset(0, 1),
   ),
 ];
 final List<BoxShadow> _shadowCard = [
   BoxShadow(
-    color: const Color(0xFF0F172A).withOpacity(0.05),
+    color: const Color(0xFF0F172A).withValues(alpha: 0.05),
     blurRadius: 20,
     spreadRadius: -2,
     offset: const Offset(0, 4),
@@ -67,7 +68,7 @@ final List<BoxShadow> _shadowCard = [
 ];
 final List<BoxShadow> _shadowItem = [
   BoxShadow(
-    color: const Color(0xFF0F172A).withOpacity(0.04),
+    color: const Color(0xFF0F172A).withValues(alpha: 0.04),
     blurRadius: 12,
     spreadRadius: -2,
     offset: const Offset(0, 2),
@@ -322,6 +323,141 @@ class _HistoryTabState extends State<HistoryTab> {
     if (mounted) _toast('Catatan riwayat dihapus.');
   }
 
+  Future<void> _showDetail(HistoryItem e) async {
+    final meta = emotionMeta(e.key);
+    final rec = e.recommendation;
+    Widget photo;
+    try {
+      if (e.imageBase64 != null) {
+        photo = Image.memory(
+          base64Decode(e.imageBase64!),
+          width: double.infinity,
+          height: 260,
+          fit: BoxFit.cover,
+        );
+      } else if (e.imagePath != null && File(e.imagePath!).existsSync()) {
+        photo = Image.file(
+          File(e.imagePath!),
+          width: double.infinity,
+          height: 260,
+          fit: BoxFit.cover,
+        );
+      } else {
+        photo = Container(
+          height: 220,
+          color: meta.color,
+          alignment: Alignment.center,
+          child: Text(meta.emoji, style: const TextStyle(fontSize: 72)),
+        );
+      }
+    } catch (_) {
+      photo = Container(
+        height: 220,
+        color: meta.color,
+        alignment: Alignment.center,
+        child: Text(meta.emoji, style: const TextStyle(fontSize: 72)),
+      );
+    }
+
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: _C.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder:
+          (context) => SafeArea(
+            child: SingleChildScrollView(
+              padding: EdgeInsets.fromLTRB(
+                20,
+                12,
+                20,
+                20 + MediaQuery.viewInsetsOf(context).bottom,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Center(
+                    child: Container(
+                      width: 36,
+                      height: 4,
+                      decoration: BoxDecoration(
+                        color: _C.outline,
+                        borderRadius: BorderRadius.circular(99),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(14),
+                    child: SizedBox(
+                      width: double.infinity,
+                      height: 260,
+                      child: photo,
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                    meta.title,
+                    style: _t(22, 28, FontWeight.w800, _C.onSurface),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    '${e.confidence.round()}% keyakinan  •  ${_fmtWhen(e.time)}',
+                    style: _t(12, 17, FontWeight.w500, _C.onSurfaceVariant),
+                  ),
+                  if (e.name != null) ...[
+                    const SizedBox(height: 4),
+                    Text(
+                      'Nama: ${e.name}',
+                      style: _t(12, 17, FontWeight.w500, _C.onSurfaceVariant),
+                    ),
+                  ],
+                  const SizedBox(height: 18),
+                  const Divider(),
+                  const SizedBox(height: 10),
+                  Text(
+                    'Rekomendasi genre drama',
+                    style: _t(15, 21, FontWeight.w800, _C.primary),
+                  ),
+                  if (rec == null) ...[
+                    const SizedBox(height: 6),
+                    Text(
+                      'Tidak ada rekomendasi tersimpan untuk hasil ini.',
+                      style: _t(13, 18, FontWeight.w400, _C.onSurfaceVariant),
+                    ),
+                  ] else ...[
+                    const SizedBox(height: 8),
+                    Text(
+                      rec.title,
+                      style: _t(18, 24, FontWeight.w700, _C.onSurface),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'Genre: ${rec.genres}',
+                      style: _t(13, 18, FontWeight.w600, _C.onSurfaceVariant),
+                    ),
+                    if (rec.score != null)
+                      Text(
+                        'Rating: ${rec.score!.toStringAsFixed(1)}',
+                        style: _t(12, 17, FontWeight.w500, _C.onSurfaceVariant),
+                      ),
+                    if (rec.synopsis.isNotEmpty) ...[
+                      const SizedBox(height: 8),
+                      Text(
+                        rec.synopsis,
+                        style: _t(13, 19, FontWeight.w400, _C.onSurface),
+                      ),
+                    ],
+                  ],
+                ],
+              ),
+            ),
+          ),
+    );
+  }
+
   Future<void> _pickEmotionFilter() async {
     final picked = await showModalBottomSheet<String>(
       context: context,
@@ -569,7 +705,7 @@ class _HistoryTabState extends State<HistoryTab> {
         ),
         boxShadow: [
           BoxShadow(
-            color: _C.secondary.withOpacity(0.12),
+            color: _C.secondary.withValues(alpha: 0.12),
             blurRadius: 24,
             spreadRadius: -4,
             offset: const Offset(0, 8),
@@ -585,7 +721,7 @@ class _HistoryTabState extends State<HistoryTab> {
               child: Icon(
                 Icons.sentiment_very_satisfied,
                 size: 130,
-                color: _C.secondary.withOpacity(0.2),
+                color: _C.secondary.withValues(alpha: 0.2),
               ),
             ),
           ),
@@ -935,7 +1071,10 @@ class _HistoryTabState extends State<HistoryTab> {
           Expanded(
             child: Row(
               children: [
-                _thumb(e, m, cat),
+                GestureDetector(
+                  onTap: () => _showDetail(e),
+                  child: _thumb(e, m, cat),
+                ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
@@ -990,6 +1129,32 @@ class _HistoryTabState extends State<HistoryTab> {
                           ),
                         ],
                       ),
+                      if (e.recommendation != null) ...[
+                        const SizedBox(height: 2),
+                        Row(
+                          children: [
+                            const Icon(
+                              Icons.movie_outlined,
+                              size: 14,
+                              color: _C.primary,
+                            ),
+                            const SizedBox(width: 4),
+                            Expanded(
+                              child: Text(
+                                e.recommendation!.title,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: _t(
+                                  11,
+                                  15,
+                                  FontWeight.w600,
+                                  _C.primary,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
                     ],
                   ),
                 ),
@@ -1013,12 +1178,24 @@ class _HistoryTabState extends State<HistoryTab> {
 
   Widget _thumb(HistoryItem e, EmotionMeta m, _Cat cat) {
     final p = e.imagePath;
-    final hasImage = p != null && File(p).existsSync();
     final fallback = Container(
       color: m.color,
       alignment: Alignment.center,
       child: Text(m.emoji, style: const TextStyle(fontSize: 24)),
     );
+    Widget? photo;
+    try {
+      if (e.imageBase64 != null) {
+        photo = Image.memory(base64Decode(e.imageBase64!), fit: BoxFit.cover);
+      } else if (p != null && File(p).existsSync()) {
+        photo = Image.file(
+          File(p),
+          fit: BoxFit.cover,
+          cacheWidth: 120,
+          errorBuilder: (_, __, ___) => fallback,
+        );
+      }
+    } catch (_) {}
     return SizedBox(
       width: 48,
       height: 48,
@@ -1027,14 +1204,7 @@ class _HistoryTabState extends State<HistoryTab> {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            hasImage
-                ? Image.file(
-                  File(p),
-                  fit: BoxFit.cover,
-                  cacheWidth: 120,
-                  errorBuilder: (_, __, ___) => fallback,
-                )
-                : fallback,
+            photo ?? fallback,
             Positioned(
               right: 0,
               bottom: 0,

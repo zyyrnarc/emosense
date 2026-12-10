@@ -2,12 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import 'bootstrap.dart';
 import 'login.dart';
 import 'register.dart';
 
-void main() {
-  runApp(const EmoSenseApp());
-}
+void main() => start();
 
 // ───────────────────────── Warna (dari desain Stitch) ─────────────────────────
 class C {
@@ -56,20 +55,20 @@ TextStyle headline([Color c = C.onSurface]) =>
 
 final List<BoxShadow> shadowSm = [
   BoxShadow(
-    color: Colors.black.withOpacity(0.05),
+    color: Colors.black.withValues(alpha: 0.05),
     blurRadius: 2,
     offset: const Offset(0, 1),
   ),
 ];
 final List<BoxShadow> shadowMd = [
   BoxShadow(
-    color: Colors.black.withOpacity(0.10),
+    color: Colors.black.withValues(alpha: 0.10),
     blurRadius: 6,
     spreadRadius: -1,
     offset: const Offset(0, 4),
   ),
   BoxShadow(
-    color: Colors.black.withOpacity(0.10),
+    color: Colors.black.withValues(alpha: 0.10),
     blurRadius: 4,
     spreadRadius: -2,
     offset: const Offset(0, 2),
@@ -143,8 +142,8 @@ class _WelcomePageState extends State<WelcomePage> {
               BenefitTile(
                 icon: Icons.sensor_occupied,
                 iconColor: C.primary,
-                gradient: [C.primaryFixed, C.primary.withOpacity(0.15)],
-                borderColor: C.primary.withOpacity(0.10),
+                gradient: [C.primaryFixed, C.primary.withValues(alpha: 0.15)],
+                borderColor: C.primary.withValues(alpha: 0.10),
                 title: 'Deteksi Ekspresi Instan',
                 body:
                     'Kamera memindai mikro-ekspresi secara real-time tanpa jeda.',
@@ -153,8 +152,8 @@ class _WelcomePageState extends State<WelcomePage> {
               BenefitTile(
                 icon: Icons.query_stats,
                 iconColor: C.secondary,
-                gradient: [C.secondaryFixed, C.secondary.withOpacity(0.15)],
-                borderColor: C.secondary.withOpacity(0.10),
+                gradient: [C.secondaryFixed, C.secondary.withValues(alpha: 0.15)],
+                borderColor: C.secondary.withValues(alpha: 0.10),
                 title: 'Jurnal Mood Otomatis',
                 body:
                     'Laporan harian komprehensif untuk memahami tren emosionalmu.',
@@ -163,8 +162,8 @@ class _WelcomePageState extends State<WelcomePage> {
               BenefitTile(
                 icon: Icons.enhanced_encryption,
                 iconColor: C.primary,
-                gradient: [C.containerHighest, C.primaryFixed.withOpacity(0.4)],
-                borderColor: C.outlineVariant.withOpacity(0.3),
+                gradient: [C.containerHighest, C.primaryFixed.withValues(alpha: 0.4)],
+                borderColor: C.outlineVariant.withValues(alpha: 0.3),
                 title: 'Privasi Aman & Terenkripsi',
                 body:
                     '100% On-Device AI: gambar dan video tidak pernah diunggah ke cloud.',
@@ -235,7 +234,7 @@ class _WelcomePageState extends State<WelcomePage> {
                           style: labelLg(C.primary).copyWith(
                             fontWeight: FontWeight.w700,
                             decoration: TextDecoration.underline,
-                            decorationColor: C.primary.withOpacity(0.4),
+                            decorationColor: C.primary.withValues(alpha: 0.4),
                           ),
                         ),
                       ],
@@ -264,12 +263,12 @@ class _WelcomePageState extends State<WelcomePage> {
           Positioned(
             top: -40,
             right: -40,
-            child: _glow(144, C.secondaryFixed.withOpacity(0.25)),
+            child: _glow(144, C.secondaryFixed.withValues(alpha: 0.25)),
           ),
           Positioned(
             bottom: -32,
             left: -32,
-            child: _glow(128, C.primaryFixed.withOpacity(0.30)),
+            child: _glow(128, C.primaryFixed.withValues(alpha: 0.30)),
           ),
           Padding(
             padding: const EdgeInsets.all(16),
@@ -402,7 +401,7 @@ class _WelcomePageState extends State<WelcomePage> {
       height: size,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        gradient: RadialGradient(colors: [color, color.withOpacity(0)]),
+        gradient: RadialGradient(colors: [color, color.withValues(alpha: 0)]),
       ),
     ),
   );
@@ -417,7 +416,7 @@ class _WelcomePageState extends State<WelcomePage> {
         duration: const Duration(milliseconds: 150),
         padding: const EdgeInsets.all(8),
         decoration: BoxDecoration(
-          color: on ? C.secondaryFixed.withOpacity(0.4) : C.containerLow,
+          color: on ? C.secondaryFixed.withValues(alpha: 0.4) : C.containerLow,
           borderRadius: BorderRadius.circular(12),
         ),
         child: Column(
@@ -494,9 +493,9 @@ class BrandHeader extends StatelessWidget {
                     begin: Alignment.bottomLeft,
                     end: Alignment.topRight,
                     colors: [
-                      C.primary.withOpacity(0.2),
+                      C.primary.withValues(alpha: 0.2),
                       C.containerHigh,
-                      C.secondaryFixed.withOpacity(0.3),
+                      C.secondaryFixed.withValues(alpha: 0.3),
                     ],
                   ),
                 ),

@@ -28,28 +28,34 @@ class _C {
   static const containerHighest = Color(0xFFDAE2FD);
 }
 
-TextStyle _t(double size, double line, FontWeight w, Color c,
-        {double ls = 0}) =>
-    GoogleFonts.plusJakartaSans(
-      fontSize: size,
-      height: line / size,
-      fontWeight: w,
-      color: c,
-      letterSpacing: ls,
-    );
+TextStyle _t(
+  double size,
+  double line,
+  FontWeight w,
+  Color c, {
+  double ls = 0,
+}) => GoogleFonts.plusJakartaSans(
+  fontSize: size,
+  height: line / size,
+  fontWeight: w,
+  color: c,
+  letterSpacing: ls,
+);
 
 final List<BoxShadow> _shadowSm = [
   BoxShadow(
-      color: Colors.black.withOpacity(0.05),
-      blurRadius: 2,
-      offset: const Offset(0, 1)),
+    color: Colors.black.withValues(alpha: 0.05),
+    blurRadius: 2,
+    offset: const Offset(0, 1),
+  ),
 ];
 final List<BoxShadow> _shadowMd = [
   BoxShadow(
-      color: Colors.black.withOpacity(0.08),
-      blurRadius: 8,
-      spreadRadius: -1,
-      offset: const Offset(0, 3)),
+    color: Colors.black.withValues(alpha: 0.08),
+    blurRadius: 8,
+    spreadRadius: -1,
+    offset: const Offset(0, 3),
+  ),
 ];
 
 String _fmtBytes(int b) {
@@ -99,11 +105,13 @@ class _SettingsPageState extends State<SettingsPage> {
     if (!mounted) return;
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(
-        content: Text(msg),
-        behavior: SnackBarBehavior.floating,
-        duration: const Duration(milliseconds: 2600),
-      ));
+      ..showSnackBar(
+        SnackBar(
+          content: Text(msg),
+          behavior: SnackBarBehavior.floating,
+          duration: const Duration(milliseconds: 2600),
+        ),
+      );
   }
 
   // ── Cache ──
@@ -145,18 +153,27 @@ class _SettingsPageState extends State<SettingsPage> {
   // ── Simpan ──
   Future<void> _save() async {
     setState(() => _saving = true);
-    await AppSettings.instance.apply(
-      themeMode: _theme,
-      amoled: _amoled,
-      realtime: _realtime,
-      sensitivity: _sens,
-      fps: _fps,
-      emojiOverlay: _emoji,
-      reminder: _reminder,
-      reminderHour: _hour,
-      reminderMinute: _minute,
-      haptic: _haptic,
-    );
+    try {
+      await AppSettings.instance.apply(
+        themeMode: _theme,
+        amoled: _amoled,
+        realtime: _realtime,
+        sensitivity: _sens,
+        fps: _fps,
+        emojiOverlay: _emoji,
+        reminder: _reminder,
+        reminderHour: _hour,
+        reminderMinute: _minute,
+        haptic: _haptic,
+      );
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _saving = false);
+      _toast(
+        'Pengaturan lokal tersimpan, tetapi server gagal menyimpan: $error',
+      );
+      return;
+    }
     await Future.delayed(const Duration(milliseconds: 500));
     if (!mounted) return;
     setState(() {
@@ -203,10 +220,14 @@ class _SettingsPageState extends State<SettingsPage> {
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Text('SENSIO AI',
-                style: _t(11, 14, FontWeight.w600, _C.primary, ls: 0.8)),
-            Text('Pengaturan Sensor & Privasi',
-                style: _t(17, 24, FontWeight.w700, _C.onSurface)),
+            Text(
+              'SENSIO AI',
+              style: _t(11, 14, FontWeight.w600, _C.primary, ls: 0.8),
+            ),
+            Text(
+              'Pengaturan Sensor & Privasi',
+              style: _t(17, 24, FontWeight.w700, _C.onSurface),
+            ),
           ],
         ),
         actions: [
@@ -216,7 +237,9 @@ class _SettingsPageState extends State<SettingsPage> {
               width: 32,
               height: 32,
               decoration: const BoxDecoration(
-                  color: _C.primary, shape: BoxShape.circle),
+                color: _C.primary,
+                shape: BoxShape.circle,
+              ),
               child: const Icon(Icons.person, size: 18, color: _C.onPrimary),
             ),
           ),
@@ -254,10 +277,14 @@ class _SettingsPageState extends State<SettingsPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('KONFIGURASI PENGGUNA',
-                  style: _t(11, 14, FontWeight.w700, _C.primary, ls: 0.8)),
-              Text('Pengaturan & Preferensi',
-                  style: _t(22, 30, FontWeight.w700, _C.onSurface)),
+              Text(
+                'KONFIGURASI PENGGUNA',
+                style: _t(11, 14, FontWeight.w700, _C.primary, ls: 0.8),
+              ),
+              Text(
+                'Pengaturan & Preferensi',
+                style: _t(22, 30, FontWeight.w700, _C.onSurface),
+              ),
             ],
           ),
         ),
@@ -265,9 +292,10 @@ class _SettingsPageState extends State<SettingsPage> {
           width: 40,
           height: 40,
           decoration: BoxDecoration(
-              color: _C.surfaceContainer,
-              shape: BoxShape.circle,
-              boxShadow: _shadowSm),
+            color: _C.surfaceContainer,
+            shape: BoxShape.circle,
+            boxShadow: _shadowSm,
+          ),
           child: const Icon(Icons.tune, size: 22, color: _C.primary),
         ),
       ],
@@ -278,7 +306,7 @@ class _SettingsPageState extends State<SettingsPage> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: _C.primaryContainer.withOpacity(0.10),
+        color: _C.primaryContainer.withValues(alpha: 0.10),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
@@ -287,8 +315,9 @@ class _SettingsPageState extends State<SettingsPage> {
           Container(
             padding: const EdgeInsets.all(6),
             decoration: BoxDecoration(
-                color: _C.primaryContainer,
-                borderRadius: BorderRadius.circular(8)),
+              color: _C.primaryContainer,
+              borderRadius: BorderRadius.circular(8),
+            ),
             child: const Icon(Icons.smart_toy, size: 20, color: _C.onPrimary),
           ),
           const SizedBox(width: 8),
@@ -296,12 +325,15 @@ class _SettingsPageState extends State<SettingsPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Pengenalan 7 Ekspresi Aktif',
-                    style: _t(12, 16, FontWeight.w700, _C.primary)),
+                Text(
+                  'Pengenalan 7 Ekspresi Aktif',
+                  style: _t(12, 16, FontWeight.w700, _C.primary),
+                ),
                 const SizedBox(height: 2),
                 Text(
-                    'Sensio AI mengenali bahagia, netral, terkejut, sedih, marah, takut, dan jijik dari wajah di kamera.',
-                    style: _t(12, 16, FontWeight.w400, _C.onSurfaceVariant)),
+                  'Sensio AI mengenali bahagia, netral, terkejut, sedih, marah, takut, dan jijik dari wajah di kamera.',
+                  style: _t(12, 16, FontWeight.w400, _C.onSurfaceVariant),
+                ),
               ],
             ),
           ),
@@ -324,16 +356,19 @@ class _SettingsPageState extends State<SettingsPage> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text('Tema Antarmuka',
-                    style: _t(14, 20, FontWeight.w600, _C.onSurface)),
+                Text(
+                  'Tema Antarmuka',
+                  style: _t(14, 20, FontWeight.w600, _C.onSurface),
+                ),
                 if (_theme == ThemeMode.system)
                   _pill('Otomatis Aktif', _C.containerHighest, _C.primary),
               ],
             ),
             const SizedBox(height: 4),
             Text(
-                'Pilih skema warna antarmuka untuk kenyamanan mata Anda saat mendeteksi ekspresi.',
-                style: _t(12, 16, FontWeight.w400, _C.onSurfaceVariant)),
+              'Pilih skema warna antarmuka untuk kenyamanan mata Anda saat mendeteksi ekspresi.',
+              style: _t(12, 16, FontWeight.w400, _C.onSurfaceVariant),
+            ),
             const SizedBox(height: 12),
             _segmented(
               const [
@@ -378,8 +413,10 @@ class _SettingsPageState extends State<SettingsPage> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Expanded(
-                  child: Text('Sensitivitas Analisis Ekspresi',
-                      style: _t(14, 20, FontWeight.w600, _C.onSurface)),
+                  child: Text(
+                    'Sensitivitas Analisis Ekspresi',
+                    style: _t(14, 20, FontWeight.w600, _C.onSurface),
+                  ),
                 ),
                 const SizedBox(width: 8),
                 _pill(
@@ -393,8 +430,9 @@ class _SettingsPageState extends State<SettingsPage> {
             ),
             const SizedBox(height: 4),
             Text(
-                'Menentukan seberapa sering Sensio AI menganalisis ulang wajah di kamera.',
-                style: _t(12, 16, FontWeight.w400, _C.onSurfaceVariant)),
+              'Menentukan seberapa sering Sensio AI menganalisis ulang wajah di kamera.',
+              style: _t(12, 16, FontWeight.w400, _C.onSurfaceVariant),
+            ),
             const SizedBox(height: 8),
             Row(
               children: [
@@ -406,7 +444,7 @@ class _SettingsPageState extends State<SettingsPage> {
                       activeTrackColor: _C.primary,
                       inactiveTrackColor: _C.containerHigh,
                       thumbColor: _C.primary,
-                      overlayColor: _C.primary.withOpacity(0.12),
+                      overlayColor: _C.primary.withValues(alpha: 0.12),
                     ),
                     child: Slider(
                       min: 10,
@@ -427,23 +465,28 @@ class _SettingsPageState extends State<SettingsPage> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text('Target Frame Rate (FPS)',
-                    style: _t(14, 20, FontWeight.w600, _C.onSurface)),
+                Text(
+                  'Target Frame Rate (FPS)',
+                  style: _t(14, 20, FontWeight.w600, _C.onSurface),
+                ),
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     const Icon(Icons.auto_awesome, size: 14, color: _C.primary),
                     const SizedBox(width: 4),
-                    Text('60 Direkomendasikan',
-                        style: _t(11, 14, FontWeight.w600, _C.primary)),
+                    Text(
+                      '60 Direkomendasikan',
+                      style: _t(11, 14, FontWeight.w600, _C.primary),
+                    ),
                   ],
                 ),
               ],
             ),
             const SizedBox(height: 4),
             Text(
-                'FPS lebih tinggi membuat pelacakan emosi lebih sering diperbarui, tetapi lebih boros baterai dan data.',
-                style: _t(12, 16, FontWeight.w400, _C.onSurfaceVariant)),
+              'FPS lebih tinggi membuat pelacakan emosi lebih sering diperbarui, tetapi lebih boros baterai dan data.',
+              style: _t(12, 16, FontWeight.w400, _C.onSurfaceVariant),
+            ),
             const SizedBox(height: 8),
             _segmented(
               const [
@@ -483,18 +526,24 @@ class _SettingsPageState extends State<SettingsPage> {
                   Row(
                     children: [
                       Flexible(
-                        child: Text('Riwayat Disimpan di Perangkat',
-                            style: _t(14, 20, FontWeight.w600, _C.onSurface)),
+                        child: Text(
+                          'Riwayat Disimpan di Perangkat',
+                          style: _t(14, 20, FontWeight.w600, _C.onSurface),
+                        ),
                       ),
                       const SizedBox(width: 6),
-                      const Icon(Icons.verified_user,
-                          size: 16, color: _C.secondary),
+                      const Icon(
+                        Icons.verified_user,
+                        size: 16,
+                        color: _C.secondary,
+                      ),
                     ],
                   ),
                   const SizedBox(height: 2),
                   Text(
-                      'Foto dan hasil pindaian tersimpan hanya di ponsel Anda. Saat dianalisis, foto dikirim ke server Sensio AI untuk dikenali ekspresinya.',
-                      style: _t(12, 16, FontWeight.w400, _C.onSurfaceVariant)),
+                    'Foto dan hasil pindaian tersimpan hanya di ponsel Anda. Saat dianalisis, foto dikirim ke server Sensio AI untuk dikenali ekspresinya.',
+                    style: _t(12, 16, FontWeight.w400, _C.onSurfaceVariant),
+                  ),
                 ],
               ),
             ),
@@ -508,12 +557,15 @@ class _SettingsPageState extends State<SettingsPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Cache Foto Sementara',
-                      style: _t(14, 20, FontWeight.w600, _C.onSurface)),
+                  Text(
+                    'Cache Foto Sementara',
+                    style: _t(14, 20, FontWeight.w600, _C.onSurface),
+                  ),
                   const SizedBox(height: 2),
                   Text(
-                      'Hapus file sementara hasil jepretan dan ekspor ($_cacheSize tersimpan). Riwayat Anda tidak ikut terhapus.',
-                      style: _t(12, 16, FontWeight.w400, _C.onSurfaceVariant)),
+                    'Hapus file sementara hasil jepretan dan ekspor ($_cacheSize tersimpan). Riwayat Anda tidak ikut terhapus.',
+                    style: _t(12, 16, FontWeight.w400, _C.onSurfaceVariant),
+                  ),
                 ],
               ),
             ),
@@ -525,24 +577,32 @@ class _SettingsPageState extends State<SettingsPage> {
                 borderRadius: BorderRadius.circular(8),
                 onTap: _clearing ? null : _clearCache,
                 child: Padding(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 8,
+                  ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       _clearing
                           ? const SizedBox(
-                              width: 16,
-                              height: 16,
-                              child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                  color: _C.onErrorContainer))
-                          : const Icon(Icons.delete_sweep,
-                              size: 16, color: _C.onErrorContainer),
+                            width: 16,
+                            height: 16,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: _C.onErrorContainer,
+                            ),
+                          )
+                          : const Icon(
+                            Icons.delete_sweep,
+                            size: 16,
+                            color: _C.onErrorContainer,
+                          ),
                       const SizedBox(width: 6),
-                      Text(_clearing ? 'Menghapus...' : 'Hapus Cache',
-                          style:
-                              _t(12, 16, FontWeight.w600, _C.onErrorContainer)),
+                      Text(
+                        _clearing ? 'Menghapus...' : 'Hapus Cache',
+                        style: _t(12, 16, FontWeight.w600, _C.onErrorContainer),
+                      ),
                     ],
                   ),
                 ),
@@ -594,9 +654,10 @@ class _SettingsPageState extends State<SettingsPage> {
               borderRadius: BorderRadius.circular(8),
               boxShadow: [
                 BoxShadow(
-                    color: _C.primaryContainer.withOpacity(0.3),
-                    blurRadius: 12,
-                    offset: const Offset(0, 4)),
+                  color: _C.primaryContainer.withValues(alpha: 0.3),
+                  blurRadius: 12,
+                  offset: const Offset(0, 4),
+                ),
               ],
             ),
             child: Material(
@@ -612,18 +673,25 @@ class _SettingsPageState extends State<SettingsPage> {
                     children: [
                       _saving
                           ? const SizedBox(
-                              width: 18,
-                              height: 18,
-                              child: CircularProgressIndicator(
-                                  strokeWidth: 2, color: _C.onPrimary))
-                          : Icon(_saved ? Icons.check_circle : Icons.save,
-                              size: 20, color: _C.onPrimary),
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: _C.onPrimary,
+                            ),
+                          )
+                          : Icon(
+                            _saved ? Icons.check_circle : Icons.save,
+                            size: 20,
+                            color: _C.onPrimary,
+                          ),
                       const SizedBox(width: 8),
                       Text(
-                          _saving
-                              ? 'Menerapkan...'
-                              : (_saved ? 'Tersimpan!' : 'Simpan Perubahan'),
-                          style: _t(14, 20, FontWeight.w600, _C.onPrimary)),
+                        _saving
+                            ? 'Menerapkan...'
+                            : (_saved ? 'Tersimpan!' : 'Simpan Perubahan'),
+                        style: _t(14, 20, FontWeight.w600, _C.onPrimary),
+                      ),
                     ],
                   ),
                 ),
@@ -632,9 +700,11 @@ class _SettingsPageState extends State<SettingsPage> {
           ),
         ),
         const SizedBox(height: 8),
-        Text('Setelan diterapkan ke pemindai kamera setelah disimpan.',
-            textAlign: TextAlign.center,
-            style: _t(12, 16, FontWeight.w400, _C.onSurfaceVariant)),
+        Text(
+          'Setelan diterapkan ke pemindai kamera setelah disimpan.',
+          textAlign: TextAlign.center,
+          style: _t(12, 16, FontWeight.w400, _C.onSurfaceVariant),
+        ),
       ],
     );
   }
@@ -643,8 +713,10 @@ class _SettingsPageState extends State<SettingsPage> {
   Widget _pill(String text, Color bg, Color fg) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-      decoration:
-          BoxDecoration(color: bg, borderRadius: BorderRadius.circular(999)),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(999),
+      ),
       child: Text(text, style: _t(11, 16, FontWeight.w700, fg)),
     );
   }
@@ -675,9 +747,10 @@ class _SettingsPageState extends State<SettingsPage> {
               Icon(icon, size: 18, color: color),
               const SizedBox(width: 4),
               Expanded(
-                child: Text(title.toUpperCase(),
-                    style:
-                        _t(13, 20, FontWeight.w700, _C.onSurface, ls: 0.4)),
+                child: Text(
+                  title.toUpperCase(),
+                  style: _t(13, 20, FontWeight.w700, _C.onSurface, ls: 0.4),
+                ),
               ),
             ],
           ),
@@ -692,7 +765,9 @@ class _SettingsPageState extends State<SettingsPage> {
             boxShadow: _shadowMd,
           ),
           child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start, children: children),
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: children,
+          ),
         ),
       ],
     );
@@ -722,8 +797,10 @@ class _SettingsPageState extends State<SettingsPage> {
                 ],
               ),
               const SizedBox(height: 2),
-              Text(desc,
-                  style: _t(12, 16, FontWeight.w400, _C.onSurfaceVariant)),
+              Text(
+                desc,
+                style: _t(12, 16, FontWeight.w400, _C.onSurfaceVariant),
+              ),
             ],
           ),
         ),
@@ -734,7 +811,10 @@ class _SettingsPageState extends State<SettingsPage> {
   }
 
   Widget _segmented(
-      List<_Seg> options, int selected, ValueChanged<int> onSelect) {
+    List<_Seg> options,
+    int selected,
+    ValueChanged<int> onSelect,
+  ) {
     return Container(
       padding: const EdgeInsets.all(6),
       decoration: BoxDecoration(
@@ -751,8 +831,10 @@ class _SettingsPageState extends State<SettingsPage> {
                 onTap: () => onSelect(i),
                 child: AnimatedContainer(
                   duration: const Duration(milliseconds: 150),
-                  padding:
-                      const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
+                  padding: const EdgeInsets.symmetric(
+                    vertical: 8,
+                    horizontal: 4,
+                  ),
                   decoration: BoxDecoration(
                     color: selected == i ? _C.white : Colors.transparent,
                     borderRadius: BorderRadius.circular(8),
@@ -761,27 +843,34 @@ class _SettingsPageState extends State<SettingsPage> {
                   child: Column(
                     children: [
                       if (options[i].icon != null) ...[
-                        Icon(options[i].icon,
-                            size: 20,
-                            color: selected == i
-                                ? _C.primary
-                                : _C.onSurfaceVariant),
+                        Icon(
+                          options[i].icon,
+                          size: 20,
+                          color:
+                              selected == i ? _C.primary : _C.onSurfaceVariant,
+                        ),
                         const SizedBox(height: 4),
                       ],
-                      Text(options[i].label,
-                          style: _t(
-                              12,
-                              16,
-                              selected == i ? FontWeight.w700 : FontWeight.w600,
-                              selected == i ? _C.primary : _C.onSurfaceVariant)),
-                      Text(options[i].sub,
-                          style: _t(
-                              10,
-                              14,
-                              FontWeight.w600,
-                              selected == i
-                                  ? _C.secondary
-                                  : _C.onSurfaceVariant.withOpacity(0.8))),
+                      Text(
+                        options[i].label,
+                        style: _t(
+                          12,
+                          16,
+                          selected == i ? FontWeight.w700 : FontWeight.w600,
+                          selected == i ? _C.primary : _C.onSurfaceVariant,
+                        ),
+                      ),
+                      Text(
+                        options[i].sub,
+                        style: _t(
+                          10,
+                          14,
+                          FontWeight.w600,
+                          selected == i
+                              ? _C.secondary
+                              : _C.onSurfaceVariant.withValues(alpha: 0.8),
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -839,9 +928,7 @@ class _Toggle extends StatelessWidget {
                 shape: BoxShape.circle,
                 boxShadow: _shadowSm,
               ),
-              child: locked
-                  ? Icon(Icons.lock, size: 12, color: onColor)
-                  : null,
+              child: locked ? Icon(Icons.lock, size: 12, color: onColor) : null,
             ),
           ),
         ),

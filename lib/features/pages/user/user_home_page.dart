@@ -51,20 +51,20 @@ TextStyle _t(
 
 final List<BoxShadow> _shadowSm = [
   BoxShadow(
-    color: Colors.black.withOpacity(0.05),
+    color: Colors.black.withValues(alpha: 0.05),
     blurRadius: 2,
     offset: const Offset(0, 1),
   ),
 ];
 final List<BoxShadow> _shadowMd = [
   BoxShadow(
-    color: Colors.black.withOpacity(0.10),
+    color: Colors.black.withValues(alpha: 0.10),
     blurRadius: 6,
     spreadRadius: -1,
     offset: const Offset(0, 4),
   ),
   BoxShadow(
-    color: Colors.black.withOpacity(0.10),
+    color: Colors.black.withValues(alpha: 0.10),
     blurRadius: 4,
     spreadRadius: -2,
     offset: const Offset(0, 2),
@@ -72,13 +72,13 @@ final List<BoxShadow> _shadowMd = [
 ];
 final List<BoxShadow> _shadowLg = [
   BoxShadow(
-    color: Colors.black.withOpacity(0.10),
+    color: Colors.black.withValues(alpha: 0.10),
     blurRadius: 15,
     spreadRadius: -3,
     offset: const Offset(0, 10),
   ),
   BoxShadow(
-    color: Colors.black.withOpacity(0.10),
+    color: Colors.black.withValues(alpha: 0.10),
     blurRadius: 6,
     spreadRadius: -4,
     offset: const Offset(0, 4),
@@ -102,7 +102,11 @@ class _UserHomePageState extends State<UserHomePage> {
   void initState() {
     super.initState();
     HistoryStore.instance.load();
-    AppSettings.instance.load();
+    unawaited(
+      AppSettings.instance.load().then(
+        (_) => AppSettings.instance.syncFromBackend(),
+      ),
+    );
   }
 
   Future<void> _logout() async {
@@ -149,7 +153,7 @@ class _TopBar extends StatelessWidget {
         color: _C.surface,
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.03),
+            color: Colors.black.withValues(alpha: 0.03),
             blurRadius: 8,
             offset: const Offset(0, 1),
           ),
@@ -174,7 +178,7 @@ class _TopBar extends StatelessWidget {
                         borderRadius: BorderRadius.circular(12),
                         boxShadow: [
                           BoxShadow(
-                            color: _C.primary.withOpacity(0.25),
+                            color: _C.primary.withValues(alpha: 0.25),
                             blurRadius: 12,
                             spreadRadius: -2,
                             offset: const Offset(0, 4),
@@ -283,7 +287,7 @@ class _BottomNav extends StatelessWidget {
         color: _C.surface,
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF0F172A).withOpacity(0.05),
+            color: const Color(0xFF0F172A).withValues(alpha: 0.05),
             blurRadius: 20,
             spreadRadius: -2,
             offset: const Offset(0, -4),
@@ -337,7 +341,9 @@ class _ScanTabState extends State<_ScanTab> with WidgetsBindingObserver {
   bool _noFace = false; // wajah tidak terdeteksi pada frame terakhir
   EmotionResult? _result;
   String? _historyId; // id riwayat untuk hasil saat ini
-  File? _frozen; // foto dari galeri yang sedang ditampilkan
+  String? _lastLiveHistoryEmotion;
+  DateTime? _lastLiveHistoryAt;
+  Uint8List? _frozen; // byte foto galeri yang sedang ditampilkan
 
   // UI
   bool _flashOn = false;
@@ -388,7 +394,13 @@ class _ScanTabState extends State<_ScanTab> with WidgetsBindingObserver {
 
   void _onSettings() {
     if (!mounted) return;
-    setState(() => _live = AppSettings.instance.realtime);
+    setState(() {
+      _live = AppSettings.instance.realtime;
+      if (_live) {
+        _lastLiveHistoryEmotion = null;
+        _lastLiveHistoryAt = null;
+      }
+    });
     _restartLiveTimer();
   }
 
@@ -422,12 +434,12 @@ class _ScanTabState extends State<_ScanTab> with WidgetsBindingObserver {
 
       final controller = CameraController(
         _cameras[_camIndex],
-        ResolutionPreset.high,
+        // Resolusi medium lebih kompatibel dengan kamera perangkat dan
+        // cukup untuk deteksi wajah real-time.
+        ResolutionPreset.medium,
         enableAudio: false,
-        imageFormatGroup:
-            Platform.isAndroid
-                ? ImageFormatGroup.jpeg
-                : ImageFormatGroup.bgra8888,
+        // Biarkan plugin memilih format default platform. Memaksa JPEG pada
+        // Android dapat membuat beberapa perangkat gagal menginisialisasi.
       );
       await controller.initialize();
 
@@ -479,18 +491,28 @@ class _ScanTabState extends State<_ScanTab> with WidgetsBindingObserver {
   // ── Live Deteksi AI: ambil frame tiap 3 detik lalu kirim ke API ──
   Future<void> _liveTick() async {
     final c = _cam;
-    if (!_live || _busy || !widget.active || _frozen != null) return;
+    // Jangan kirim request berulang setiap interval saat server sedang offline.
+    // Ketuk status untuk mencoba lagi setelah koneksi pulih.
+    if (!_live || _liveError || _busy || !widget.active || _frozen != null) {
+      return;
+    }
     if (_result?.corrected == true) return; // hormati koreksi manual
     if (c == null || !c.value.isInitialized || c.value.isTakingPicture) return;
 
     _busy = true;
-    File? f;
     try {
       final x = await c.takePicture();
-      f = File(x.path);
-      final r = await EmotionApi.predict(f);
+      final bytes = await x.readAsBytes();
+      final r = await EmotionApi.predict(bytes, filename: x.name);
       if (!mounted) return;
       final foundNow = r != null && (_noFace || _result == null);
+      final lastSavedAt = _lastLiveHistoryAt;
+      final shouldSaveLiveResult =
+          r != null &&
+          r.key != _lastLiveHistoryEmotion &&
+          (lastSavedAt == null ||
+              DateTime.now().difference(lastSavedAt) >=
+                  const Duration(seconds: 30));
       setState(() {
         _liveError = false;
         if (r == null) {
@@ -499,9 +521,24 @@ class _ScanTabState extends State<_ScanTab> with WidgetsBindingObserver {
           _noFace = false;
           if (_result?.key != r.key) _vote = null;
           _result = r;
-          _historyId = null; // hasil live tidak masuk riwayat
         }
       });
+      if (shouldSaveLiveResult) {
+        final liveResult = r;
+        var savedResult = liveResult;
+        try {
+          savedResult =
+              await EmotionApi.recommendByEmotion(bytes, filename: x.name) ??
+              liveResult;
+        } catch (_) {
+          // Simpan hasil ekspresi walaupun rekomendasi tidak tersedia.
+        }
+        if (!mounted) return;
+        final item = await HistoryStore.instance.add(savedResult, bytes);
+        _lastLiveHistoryEmotion = savedResult.key;
+        _lastLiveHistoryAt = DateTime.now();
+        if (mounted) setState(() => _historyId = item.id);
+      }
       if (foundNow && AppSettings.instance.haptic) {
         HapticFeedback.selectionClick();
       }
@@ -509,27 +546,24 @@ class _ScanTabState extends State<_ScanTab> with WidgetsBindingObserver {
       if (mounted) setState(() => _liveError = true);
     } finally {
       _busy = false;
-      try {
-        await f?.delete();
-      } catch (_) {}
     }
   }
 
   // ── Analisis manual (rana / galeri) → disimpan ke riwayat ──
-  Future<void> _analyze(File f) async {
+  Future<void> _analyze(Uint8List bytes, {required String filename}) async {
     setState(() {
       _busy = true;
       _loading = true;
     });
     try {
-      final r = await EmotionApi.predict(f);
+      final r = await EmotionApi.recommendByEmotion(bytes, filename: filename);
       if (!mounted) return;
       if (r == null) {
         setState(() => _noFace = true);
         _soon('Wajah tidak terdeteksi, coba lagi');
         return;
       }
-      final item = await HistoryStore.instance.add(r, f);
+      final item = await HistoryStore.instance.add(r, bytes);
       if (!mounted) return;
       setState(() {
         _result = r;
@@ -538,8 +572,18 @@ class _ScanTabState extends State<_ScanTab> with WidgetsBindingObserver {
         _historyId = item.id;
         _vote = null;
       });
-    } catch (_) {
-      _soon('Gagal terhubung ke server');
+      _soon('Hasil AI tersimpan di riwayat.');
+    } on SocketException {
+      if (mounted) setState(() => _liveError = true);
+      _soon(
+        'Server AI tidak dapat dijangkau. Periksa koneksi dan alamat server.',
+      );
+    } on TimeoutException {
+      if (mounted) setState(() => _liveError = true);
+      _soon('Server AI terlalu lama merespons. Coba lagi sebentar.');
+    } catch (e) {
+      if (mounted) setState(() => _liveError = true);
+      _soon('Analisis gambar gagal: $e');
     } finally {
       _busy = false;
       if (mounted) setState(() => _loading = false);
@@ -552,16 +596,27 @@ class _ScanTabState extends State<_ScanTab> with WidgetsBindingObserver {
       _soon('Kamera belum siap');
       return;
     }
-    if (_busy || c.value.isTakingPicture) {
-      _soon('Sedang menganalisis…');
-      return;
-    }
+    if (_shutterDown) return;
     setState(() {
+      // Rana manual menghentikan live scan agar hasilnya tidak tertimpa
+      // oleh deteksi otomatis berikutnya.
+      _live = false;
       _shutterDown = true;
+      _loading = true;
       _frozen = null;
     });
     if (AppSettings.instance.haptic) HapticFeedback.lightImpact();
     try {
+      // Tunggu capture live yang sedang memakai kamera selesai.
+      while (c.value.isTakingPicture && mounted) {
+        await Future.delayed(const Duration(milliseconds: 50));
+      }
+      if (!mounted) return;
+      if (c != _cam || !c.value.isInitialized || c.value.isTakingPicture) {
+        _soon('Kamera belum siap. Coba tekan tombol kamera lagi.');
+        return;
+      }
+
       try {
         await c.setFlashMode(_flashOn ? FlashMode.always : FlashMode.off);
       } catch (_) {} // kamera depan umumnya tanpa flash
@@ -569,12 +624,25 @@ class _ScanTabState extends State<_ScanTab> with WidgetsBindingObserver {
       try {
         await c.setFlashMode(FlashMode.off);
       } catch (_) {}
-      await _analyze(File(x.path));
+      final bytes = await x.readAsBytes();
+      // Tunggu analisis live lama selesai sebelum memproses hasil rana ini.
+      while (_busy && mounted) {
+        await Future.delayed(const Duration(milliseconds: 50));
+      }
+      if (!mounted) return;
+      await _analyze(bytes, filename: x.name);
     } on CameraException catch (e) {
       _soon('Gagal mengambil foto (${e.code})');
+    } catch (e) {
+      _soon('Foto tidak dapat diproses: $e');
     } finally {
       await Future.delayed(const Duration(milliseconds: 150));
-      if (mounted) setState(() => _shutterDown = false);
+      if (mounted) {
+        setState(() {
+          _shutterDown = false;
+          _loading = false;
+        });
+      }
     }
   }
 
@@ -589,9 +657,9 @@ class _ScanTabState extends State<_ScanTab> with WidgetsBindingObserver {
         imageQuality: 90,
       );
       if (x == null) return;
-      final f = File(x.path);
-      setState(() => _frozen = f);
-      await _analyze(f);
+      final bytes = await x.readAsBytes();
+      setState(() => _frozen = bytes);
+      await _analyze(bytes, filename: x.name);
     } catch (_) {
       _soon('Tidak bisa membuka galeri');
     }
@@ -749,6 +817,10 @@ class _ScanTabState extends State<_ScanTab> with WidgetsBindingObserver {
           _viewfinder(),
           const SizedBox(height: 24),
           _resultCard(),
+          if (_result?.recommendation != null) ...[
+            const SizedBox(height: 12),
+            _dramaRecommendationCard(_result!.recommendation!),
+          ],
           const SizedBox(height: 24),
           _actions(),
         ],
@@ -759,7 +831,7 @@ class _ScanTabState extends State<_ScanTab> with WidgetsBindingObserver {
   Widget _cameraLayer() {
     final frozen = _frozen;
     if (frozen != null) {
-      return Image.file(frozen, fit: BoxFit.cover);
+      return Image.memory(frozen, fit: BoxFit.cover);
     }
     final c = _cam;
     if (c != null && c.value.isInitialized) {
@@ -835,9 +907,9 @@ class _ScanTabState extends State<_ScanTab> with WidgetsBindingObserver {
                     begin: Alignment.bottomCenter,
                     end: Alignment.topCenter,
                     colors: [
-                      _C.onSurface.withOpacity(0.4),
+                      _C.onSurface.withValues(alpha: 0.4),
                       Colors.transparent,
-                      _C.onSurface.withOpacity(0.2),
+                      _C.onSurface.withValues(alpha: 0.2),
                     ],
                   ),
                 ),
@@ -889,7 +961,7 @@ class _ScanTabState extends State<_ScanTab> with WidgetsBindingObserver {
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
           decoration: BoxDecoration(
-            color: _C.surface.withOpacity(0.9),
+            color: _C.surface.withValues(alpha: 0.9),
             borderRadius: BorderRadius.circular(999),
             boxShadow: _shadowSm,
           ),
@@ -913,7 +985,7 @@ class _ScanTabState extends State<_ScanTab> with WidgetsBindingObserver {
               icon: _flashOn ? Icons.flash_on : Icons.flash_off,
               iconSize: 17,
               color: _C.onSurface,
-              background: _C.surface.withOpacity(0.85),
+              background: _C.surface.withValues(alpha: 0.85),
               onTap: () => setState(() => _flashOn = !_flashOn),
             ),
             const SizedBox(width: 4),
@@ -922,7 +994,7 @@ class _ScanTabState extends State<_ScanTab> with WidgetsBindingObserver {
               icon: Icons.face,
               iconSize: 17,
               color: _showGuide ? _C.primary : _C.onSurface,
-              background: _C.surface.withOpacity(0.85),
+              background: _C.surface.withValues(alpha: 0.85),
               onTap: () => setState(() => _showGuide = !_showGuide),
             ),
           ],
@@ -938,7 +1010,7 @@ class _ScanTabState extends State<_ScanTab> with WidgetsBindingObserver {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
           decoration: BoxDecoration(
-            color: _C.surface.withOpacity(0.9),
+            color: _C.surface.withValues(alpha: 0.9),
             borderRadius: BorderRadius.circular(999),
           ),
           child: Row(
@@ -956,11 +1028,23 @@ class _ScanTabState extends State<_ScanTab> with WidgetsBindingObserver {
       );
     }
 
-    final text = !_live ? 'JEDA' : (_liveError ? 'OFFLINE' : 'LIVE');
+    final text = !_live ? 'JEDA' : (_liveError ? 'SERVER OFFLINE' : 'LIVE');
     final color =
         (!_live || _liveError) ? Colors.grey.shade600 : const Color(0xFFE53935);
     return GestureDetector(
-      onTap: () => setState(() => _live = !_live),
+      onTap:
+          () => setState(() {
+            if (_liveError) {
+              _liveError = false;
+              _live = true;
+            } else {
+              _live = !_live;
+            }
+            if (_live) {
+              _lastLiveHistoryEmotion = null;
+              _lastLiveHistoryAt = null;
+            }
+          }),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -988,65 +1072,17 @@ class _ScanTabState extends State<_ScanTab> with WidgetsBindingObserver {
   }
 
   Widget _faceGuide() {
-    final r = _noFace ? null : _result;
-    final m = r == null ? null : emotionMeta(r.key);
     return IgnorePointer(
       child: Padding(
         padding: const EdgeInsets.all(8),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            const Row(
+          children: const [
+            Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [_Corner(0), _Corner(1)],
             ),
-            if (!AppSettings.instance.emojiOverlay)
-              const SizedBox.shrink()
-            else
-              _Bounce(
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 6,
-                  ),
-                  decoration: BoxDecoration(
-                    color: _C.surface.withOpacity(0.9),
-                    borderRadius: BorderRadius.circular(999),
-                    boxShadow: _shadowLg,
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        m?.emoji ?? '🔍',
-                        style: const TextStyle(fontSize: 20, height: 1),
-                      ),
-                      const SizedBox(width: 8),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            m?.bubble ?? 'Mencari wajah…',
-                            style: _t(12, 16, FontWeight.w700, _C.primary),
-                          ),
-                          Text(
-                            r == null
-                                ? 'Arahkan wajah ke kamera'
-                                : '${r.corrected ? 100 : r.confidence}% Akurasi',
-                            style: _t(
-                              11,
-                              14,
-                              FontWeight.w500,
-                              _C.onSurfaceVariant,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            const Row(
+            Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [_Corner(2), _Corner(3)],
             ),
@@ -1063,7 +1099,7 @@ class _ScanTabState extends State<_ScanTab> with WidgetsBindingObserver {
       margin: const EdgeInsets.only(top: 8),
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
       decoration: BoxDecoration(
-        color: _C.surface.withOpacity(0.92),
+        color: _C.surface.withValues(alpha: 0.92),
         borderRadius: BorderRadius.circular(12),
         boxShadow: _shadowSm,
       ),
@@ -1089,7 +1125,7 @@ class _ScanTabState extends State<_ScanTab> with WidgetsBindingObserver {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
-        color: _C.surface.withOpacity(0.8),
+        color: _C.surface.withValues(alpha: 0.8),
         borderRadius: BorderRadius.circular(12),
         boxShadow: _shadowSm,
       ),
@@ -1113,7 +1149,7 @@ class _ScanTabState extends State<_ScanTab> with WidgetsBindingObserver {
               children: [
                 _Ping(
                   size: 64,
-                  color: _C.primaryContainer.withOpacity(0.2),
+                  color: _C.primaryContainer.withValues(alpha: 0.2),
                   core: false,
                 ),
                 GestureDetector(
@@ -1389,6 +1425,76 @@ class _ScanTabState extends State<_ScanTab> with WidgetsBindingObserver {
           ),
         ),
       ],
+    );
+  }
+
+  Widget _dramaRecommendationCard(DramaRecommendation recommendation) {
+    final genreList =
+        recommendation.genres
+            .split(RegExp(r'[,|]'))
+            .map((genre) => genre.trim())
+            .where((genre) => genre.isNotEmpty)
+            .toList();
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: _C.primaryFixed,
+        borderRadius: BorderRadius.circular(12),
+        boxShadow: _shadowSm,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(Icons.movie_filter, color: _C.primary, size: 20),
+              const SizedBox(width: 8),
+              Text(
+                'REKOMENDASI DRAMA',
+                style: _t(11, 15, FontWeight.w800, _C.primary, ls: 0.5),
+              ),
+              const Spacer(),
+              if (recommendation.score != null)
+                Text(
+                  '★ ${recommendation.score!.toStringAsFixed(1)}',
+                  style: _t(12, 16, FontWeight.w700, _C.secondary),
+                ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(
+            recommendation.title,
+            style: _t(18, 24, FontWeight.w800, _C.onSurface),
+          ),
+          if (genreList.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: [
+                for (final genre in genreList)
+                  Chip(
+                    label: Text(genre),
+                    visualDensity: VisualDensity.compact,
+                    backgroundColor: _C.white,
+                    side: BorderSide.none,
+                    labelStyle: _t(11, 14, FontWeight.w600, _C.primary),
+                  ),
+              ],
+            ),
+          ],
+          if (recommendation.synopsis.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            Text(
+              recommendation.synopsis,
+              maxLines: 4,
+              overflow: TextOverflow.ellipsis,
+              style: _t(12, 17, FontWeight.w400, _C.onSurfaceVariant),
+            ),
+          ],
+        ],
+      ),
     );
   }
 

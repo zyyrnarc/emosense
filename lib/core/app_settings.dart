@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../data/stores/auth_store.dart';
+
 /// Pengaturan aplikasi yang disimpan permanen di perangkat.
 /// Dipakai oleh: halaman Pengaturan (mengubah), tab Pindai (membaca),
 /// dan tab Profil (nama tampilan).
@@ -62,6 +64,47 @@ class AppSettings extends ChangeNotifier {
     } catch (_) {}
   }
 
+  Map<String, dynamic> _toServerSettings() => {
+    'theme_mode': themeMode.index,
+    'amoled': amoled,
+    'realtime': realtime,
+    'sensitivity': sensitivity,
+    'fps': fps,
+    'emoji_overlay': emojiOverlay,
+    'reminder': reminder,
+    'reminder_hour': reminderHour,
+    'reminder_minute': reminderMinute,
+    'haptic': haptic,
+  };
+
+  Future<void> syncFromBackend() async {
+    if (!AuthStore.hasSession) return;
+    try {
+      final settings = await AuthStore.loadSettings();
+      themeMode =
+          ThemeMode.values[((settings['theme_mode'] as num?)?.toInt() ??
+                  themeMode.index)
+              .clamp(0, 2)
+              .toInt()];
+      amoled = settings['amoled'] as bool? ?? amoled;
+      realtime = settings['realtime'] as bool? ?? realtime;
+      sensitivity =
+          (settings['sensitivity'] as num?)?.toDouble() ?? sensitivity;
+      fps = (settings['fps'] as num?)?.toInt() ?? fps;
+      emojiOverlay = settings['emoji_overlay'] as bool? ?? emojiOverlay;
+      reminder = settings['reminder'] as bool? ?? reminder;
+      reminderHour =
+          (settings['reminder_hour'] as num?)?.toInt() ?? reminderHour;
+      reminderMinute =
+          (settings['reminder_minute'] as num?)?.toInt() ?? reminderMinute;
+      haptic = settings['haptic'] as bool? ?? haptic;
+      notifyListeners();
+      await _save();
+    } catch (_) {
+      // Preferensi lokal tetap digunakan saat backend tidak tersedia.
+    }
+  }
+
   Future<void> _save() async {
     try {
       final p = await SharedPreferences.getInstance();
@@ -108,6 +151,9 @@ class AppSettings extends ChangeNotifier {
     this.haptic = haptic ?? this.haptic;
     notifyListeners();
     await _save();
+    if (AuthStore.hasSession) {
+      await AuthStore.saveSettings(_toServerSettings());
+    }
   }
 
   Future<void> setDisplayName(String? name) async {

@@ -5,7 +5,6 @@
 // gestures. You can also use WidgetTester to find child widgets in the widget
 // tree, read text, and verify that the values of widget properties are correct.
 
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:emosense/app.dart';
@@ -48,5 +47,4 @@ void main() {
     await tester.pumpWidget(const EmoSenseApp(initialRoute: AppRoutes.login));
     expect(find.text('Selamat datang kembali'), findsOneWidget);
   });
-
 }

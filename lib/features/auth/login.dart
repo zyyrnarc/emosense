@@ -5,6 +5,7 @@ import '../../core/routers/app_routers.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
 import 'register.dart';
+import 'forgot_password.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -29,22 +30,25 @@ class _LoginPageState extends State<LoginPage> {
 
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
-    final user = AuthStore.signIn(email: _email.text, password: _password.text);
-    if (user == null) {
-      setState(
-        () =>
-            _error =
-                'Email atau password salah. Pastikan akun sudah terdaftar di sesi ini.',
+    try {
+      final user = await AuthStore.signIn(
+        email: _email.text,
+        password: _password.text,
       );
-      return;
+      if (!mounted) return;
+      if (user == null) {
+        setState(() => _error = 'Email atau password tidak cocok.');
+        return;
+      }
+      Navigator.pushNamedAndRemoveUntil(
+        context,
+        AppRoutes.dashboard,
+        (_) => false,
+      );
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _error = error.toString());
     }
-    await AuthStore.setCurrentUser(user);
-    if (!mounted) return;
-    Navigator.pushNamedAndRemoveUntil(
-      context,
-      AppRoutes.dashboard,
-      (_) => false,
-    );
   }
 
   @override
@@ -126,6 +130,19 @@ class _LoginPageState extends State<LoginPage> {
                             (value == null || value.isEmpty)
                                 ? 'Password wajib diisi'
                                 : null,
+                  ),
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: TextButton(
+                      onPressed:
+                          () => Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => const ForgotPasswordPage(),
+                            ),
+                          ),
+                      child: const Text('Lupa password?'),
+                    ),
                   ),
                   const SizedBox(height: 24),
                   FilledButton(

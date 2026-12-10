@@ -1,4 +1,3 @@
-
 import 'dart:async';
 import 'dart:convert';
 
@@ -36,11 +35,9 @@ class _CameraPageState extends State<CameraPage> {
   Map<String, dynamic> _emotionProportions = {};
 
   // Alamat API Python FastAPI
-  final String apiUrl =
-      'http://127.0.0.1:8000/predict-session';
+  final String apiUrl = 'http://127.0.0.1:8000/predict-session';
 
-  final String saveApiUrl =
-      'http://127.0.0.1:8000/save-respondent';
+  final String saveApiUrl = 'http://127.0.0.1:8000/save-respondent';
 
   // Pengaturan pengambilan gambar
   final int sessionFrames = 10;
@@ -130,9 +127,7 @@ class _CameraPageState extends State<CameraPage> {
       }
 
       final camera = cameras.firstWhere(
-        (camera) =>
-            camera.lensDirection ==
-            CameraLensDirection.front,
+        (camera) => camera.lensDirection == CameraLensDirection.front,
         orElse: () => cameras.first,
       );
 
@@ -196,9 +191,7 @@ class _CameraPageState extends State<CameraPage> {
     try {
       // Mengambil 10 foto
       for (int i = 0; i < sessionFrames; i++) {
-        await Future.delayed(
-          Duration(seconds: intervalSeconds),
-        );
+        await Future.delayed(Duration(seconds: intervalSeconds));
 
         if (!mounted) return;
 
@@ -218,10 +211,7 @@ class _CameraPageState extends State<CameraPage> {
       });
 
       // Mengirim gambar ke Python API
-      final request = http.MultipartRequest(
-        'POST',
-        Uri.parse(apiUrl),
-      );
+      final request = http.MultipartRequest('POST', Uri.parse(apiUrl));
 
       for (int i = 0; i < photos.length; i++) {
         request.files.add(
@@ -235,9 +225,7 @@ class _CameraPageState extends State<CameraPage> {
 
       final streamedResponse = await request.send();
 
-      final response = await http.Response.fromStream(
-        streamedResponse,
-      );
+      final response = await http.Response.fromStream(streamedResponse);
 
       if (response.statusCode != 200) {
         throw Exception(
@@ -257,11 +245,9 @@ class _CameraPageState extends State<CameraPage> {
       setState(() {
         _totalFrames = data['total_frames'] ?? 0;
 
-        _framesDetected =
-            data['frames_with_detection'] ?? 0;
+        _framesDetected = data['frames_with_detection'] ?? 0;
 
-        _totalDetections =
-            data['total_detections'] ?? 0;
+        _totalDetections = data['total_detections'] ?? 0;
 
         _emotionCounts = Map<String, dynamic>.from(
           data['emotion_counts'] ?? {},
@@ -271,9 +257,10 @@ class _CameraPageState extends State<CameraPage> {
           data['emotion_proportions'] ?? {},
         );
 
-        _resultMessage = _totalDetections > 0
-            ? 'Sesi deteksi berhasil!'
-            : 'Belum ada ekspresi yang terdeteksi.';
+        _resultMessage =
+            _totalDetections > 0
+                ? 'Sesi deteksi berhasil!'
+                : 'Belum ada ekspresi yang terdeteksi.';
       });
     } catch (e) {
       if (!mounted) return;
@@ -298,16 +285,13 @@ class _CameraPageState extends State<CameraPage> {
     if (selectedGenre == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text(
-            'Silakan pilih genre favorit terlebih dahulu.',
-          ),
+          content: Text('Silakan pilih genre favorit terlebih dahulu.'),
         ),
       );
       return;
     }
 
-    if (_totalDetections == 0 ||
-        _emotionProportions.isEmpty) {
+    if (_totalDetections == 0 || _emotionProportions.isEmpty) {
       return;
     }
 
@@ -335,36 +319,28 @@ class _CameraPageState extends State<CameraPage> {
       // Mengirim data ke FastAPI
       final response = await http.post(
         Uri.parse(saveApiUrl),
-        headers: {
-          'Content-Type': 'application/json',
-        },
+        headers: {'Content-Type': 'application/json'},
         body: jsonEncode(payload),
       );
 
       final responseData = jsonDecode(response.body);
 
-      if (response.statusCode == 200 &&
-          responseData['status'] == 'success') {
+      if (response.statusCode == 200 && responseData['status'] == 'success') {
         if (!mounted) return;
 
         setState(() {
           _isSaved = true;
-          _resultMessage =
-              'Data penelitian berhasil disimpan!';
+          _resultMessage = 'Data penelitian berhasil disimpan!';
         });
 
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text(
-              'Berhasil! Data responden sudah masuk ke CSV.',
-            ),
+            content: Text('Berhasil! Data responden sudah masuk ke CSV.'),
             backgroundColor: Colors.green,
           ),
         );
       } else {
-        throw Exception(
-          responseData['message'] ?? response.body,
-        );
+        throw Exception(responseData['message'] ?? response.body);
       }
     } catch (e) {
       if (!mounted) return;
@@ -393,15 +369,11 @@ class _CameraPageState extends State<CameraPage> {
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
-          crossAxisAlignment:
-              CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const Text(
               'Hasil Deteksi Ekspresi Wajah',
-              style: TextStyle(
-                fontWeight: FontWeight.bold,
-                fontSize: 18,
-              ),
+              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
             ),
 
             const SizedBox(height: 8),
@@ -409,40 +381,29 @@ class _CameraPageState extends State<CameraPage> {
             const Text(
               'Persentase menunjukkan proporsi hasil deteksi '
               'YOLO selama sesi, bukan kepastian emosi.',
-              style: TextStyle(
-                fontSize: 12,
-                color: Colors.grey,
-              ),
+              style: TextStyle(fontSize: 12, color: Colors.grey),
             ),
 
             const SizedBox(height: 12),
 
             ...emotionTranslations.entries.map((entry) {
               final proportion =
-                  (_emotionProportions[entry.key] as num?)
-                      ?.toDouble() ??
-                  0.0;
+                  (_emotionProportions[entry.key] as num?)?.toDouble() ?? 0.0;
 
               final percentage = proportion * 100;
 
-              final count =
-                  _emotionCounts[entry.key] ?? 0;
+              final count = _emotionCounts[entry.key] ?? 0;
 
               return Padding(
-                padding: const EdgeInsets.symmetric(
-                  vertical: 7,
-                ),
+                padding: const EdgeInsets.symmetric(vertical: 7),
                 child: Column(
-                  crossAxisAlignment:
-                      CrossAxisAlignment.start,
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Row(
                       children: [
                         Text(
                           emotionEmojis[entry.key] ?? '🙂',
-                          style: const TextStyle(
-                            fontSize: 25,
-                          ),
+                          style: const TextStyle(fontSize: 25),
                         ),
 
                         const SizedBox(width: 8),
@@ -460,9 +421,7 @@ class _CameraPageState extends State<CameraPage> {
                         Text(
                           '${percentage.toStringAsFixed(2)}% '
                           '($count)',
-                          style: const TextStyle(
-                            fontWeight: FontWeight.w500,
-                          ),
+                          style: const TextStyle(fontWeight: FontWeight.w500),
                         ),
                       ],
                     ),
@@ -492,15 +451,11 @@ class _CameraPageState extends State<CameraPage> {
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
-          crossAxisAlignment:
-              CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const Text(
               'Pilih Genre Drama Favorit',
-              style: TextStyle(
-                fontWeight: FontWeight.bold,
-                fontSize: 18,
-              ),
+              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
             ),
 
             const SizedBox(height: 8),
@@ -512,33 +467,33 @@ class _CameraPageState extends State<CameraPage> {
 
             const SizedBox(height: 12),
 
-            ...genres.map((genre) {
-              return RadioListTile<String>(
-                contentPadding: EdgeInsets.zero,
-                dense: true,
+            RadioGroup<String>(
+              groupValue: selectedGenre,
+              onChanged: (value) {
+                if (_isSaving || _isSaved) return;
+                setState(() {
+                  selectedGenre = value;
+                });
+              },
+              child: Column(
+                children:
+                    genres.map((genre) {
+                      return RadioListTile<String>(
+                        contentPadding: EdgeInsets.zero,
+                        dense: true,
 
-                title: Text(genre['label']!),
+                        title: Text(genre['label']!),
 
-                subtitle: Text(
-                  genre['name']!,
-                  style: const TextStyle(
-                    fontSize: 12,
-                  ),
-                ),
+                        subtitle: Text(
+                          genre['name']!,
+                          style: const TextStyle(fontSize: 12),
+                        ),
 
-                value: genre['name']!,
-
-                groupValue: selectedGenre,
-
-                onChanged: _isSaving || _isSaved
-                    ? null
-                    : (value) {
-                        setState(() {
-                          selectedGenre = value;
-                        });
-                      },
-              );
-            }),
+                        value: genre['name']!,
+                      );
+                    }).toList(),
+              ),
+            ),
 
             const SizedBox(height: 12),
 
@@ -557,32 +512,28 @@ class _CameraPageState extends State<CameraPage> {
             SizedBox(
               width: double.infinity,
               child: ElevatedButton.icon(
-                onPressed: selectedGenre == null ||
-                        _isSaving ||
-                        _isSaved
-                    ? null
-                    : _saveRespondent,
+                onPressed:
+                    selectedGenre == null || _isSaving || _isSaved
+                        ? null
+                        : _saveRespondent,
 
-                icon: _isSaving
-                    ? const SizedBox(
-                        width: 18,
-                        height: 18,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
+                icon:
+                    _isSaving
+                        ? const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                        : Icon(
+                          _isSaved ? Icons.check_circle : Icons.cloud_upload,
                         ),
-                      )
-                    : Icon(
-                        _isSaved
-                            ? Icons.check_circle
-                            : Icons.cloud_upload,
-                      ),
 
                 label: Text(
                   _isSaving
                       ? 'Menyimpan Data...'
                       : _isSaved
-                          ? 'Data Berhasil Disimpan'
-                          : 'Kirim Hasil Penelitian',
+                      ? 'Data Berhasil Disimpan'
+                      : 'Kirim Hasil Penelitian',
                 ),
               ),
             ),
@@ -623,170 +574,147 @@ class _CameraPageState extends State<CameraPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Deteksi Ekspresi Wajah'),
-      ),
+      appBar: AppBar(title: const Text('Deteksi Ekspresi Wajah')),
 
-      body: _isLoading
-          ? const Center(
-              child: CircularProgressIndicator(),
-            )
-
-          : _errorMessage != null
+      body:
+          _isLoading
+              ? const Center(child: CircularProgressIndicator())
+              : _errorMessage != null
               ? Center(
-                  child: Padding(
-                    padding: const EdgeInsets.all(20),
-                    child: Text(
-                      'Gagal membuka kamera:\n$_errorMessage',
-                      textAlign: TextAlign.center,
-                    ),
+                child: Padding(
+                  padding: const EdgeInsets.all(20),
+                  child: Text(
+                    'Gagal membuka kamera:\n$_errorMessage',
+                    textAlign: TextAlign.center,
                   ),
-                )
+                ),
+              )
+              : _controller != null && _controller!.value.isInitialized
+              ? SingleChildScrollView(
+                padding: const EdgeInsets.all(16),
 
-              : _controller != null &&
-                      _controller!.value.isInitialized
-                  ? SingleChildScrollView(
-                      padding: const EdgeInsets.all(16),
+                child: Column(
+                  children: [
+                    // Preview kamera
+                    AspectRatio(
+                      aspectRatio: _controller!.value.aspectRatio,
 
-                      child: Column(
-                        children: [
-                          // Preview kamera
-                          AspectRatio(
-                            aspectRatio:
-                                _controller!.value.aspectRatio,
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(16),
 
-                            child: ClipRRect(
-                              borderRadius:
-                                  BorderRadius.circular(16),
+                        child: CameraPreview(_controller!),
+                      ),
+                    ),
 
-                              child: CameraPreview(
-                                _controller!,
-                              ),
-                            ),
-                          ),
+                    const SizedBox(height: 20),
 
-                          const SizedBox(height: 20),
+                    // Tombol memulai deteksi
+                    SizedBox(
+                      width: double.infinity,
 
-                          // Tombol memulai deteksi
-                          SizedBox(
-                            width: double.infinity,
+                      child: ElevatedButton.icon(
+                        onPressed:
+                            _isDetecting || _isSaving
+                                ? null
+                                : _detectExpression,
 
-                            child: ElevatedButton.icon(
-                              onPressed: _isDetecting ||
-                                      _isSaving
-                                  ? null
-                                  : _detectExpression,
+                        icon:
+                            _isDetecting
+                                ? const SizedBox(
+                                  width: 18,
+                                  height: 18,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                  ),
+                                )
+                                : const Icon(Icons.camera_alt),
 
-                              icon: _isDetecting
-                                  ? const SizedBox(
-                                      width: 18,
-                                      height: 18,
-                                      child:
-                                          CircularProgressIndicator(
-                                        strokeWidth: 2,
-                                      ),
-                                    )
-                                  : const Icon(
-                                      Icons.camera_alt,
-                                    ),
+                        label: Text(
+                          _isDetecting
+                              ? 'Mengambil gambar '
+                                  '$_currentFrame/$sessionFrames'
+                              : 'Mulai Sesi Deteksi (20 Detik)',
+                        ),
+                      ),
+                    ),
 
-                              label: Text(
-                                _isDetecting
-                                    ? 'Mengambil gambar '
-                                        '$_currentFrame/$sessionFrames'
-                                    : 'Mulai Sesi Deteksi (20 Detik)',
-                              ),
-                            ),
-                          ),
+                    const SizedBox(height: 16),
 
-                          const SizedBox(height: 16),
+                    if (_isDetecting)
+                      const Text(
+                        'Silakan tunjukkan ekspresi wajah '
+                        'secara alami selama sesi berlangsung.',
+                        textAlign: TextAlign.center,
+                      ),
 
-                          if (_isDetecting)
-                            const Text(
-                              'Silakan tunjukkan ekspresi wajah '
-                              'secara alami selama sesi berlangsung.',
-                              textAlign: TextAlign.center,
-                            ),
+                    // Pesan hasil
+                    if (_resultMessage != null) ...[
+                      const SizedBox(height: 16),
 
-                          // Pesan hasil
-                          if (_resultMessage != null) ...[
-                            const SizedBox(height: 16),
+                      Text(
+                        _resultMessage!,
+                        textAlign: TextAlign.center,
 
-                            Text(
-                              _resultMessage!,
-                              textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 17,
+                        ),
+                      ),
+                    ],
 
-                              style: const TextStyle(
-                                fontWeight: FontWeight.bold,
-                                fontSize: 17,
-                              ),
-                            ),
-                          ],
+                    // Ringkasan sesi
+                    if (!_isDetecting && _totalFrames > 0) ...[
+                      const SizedBox(height: 16),
 
-                          // Ringkasan sesi
-                          if (!_isDetecting &&
-                              _totalFrames > 0) ...[
-                            const SizedBox(height: 16),
+                      Card(
+                        child: Padding(
+                          padding: const EdgeInsets.all(16),
 
-                            Card(
-                              child: Padding(
-                                padding:
-                                    const EdgeInsets.all(16),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
 
-                                child: Column(
-                                  crossAxisAlignment:
-                                      CrossAxisAlignment.start,
+                            children: [
+                              const Text(
+                                'Ringkasan Sesi',
 
-                                  children: [
-                                    const Text(
-                                      'Ringkasan Sesi',
-
-                                      style: TextStyle(
-                                        fontWeight:
-                                            FontWeight.bold,
-                                        fontSize: 18,
-                                      ),
-                                    ),
-
-                                    const SizedBox(height: 12),
-
-                                    Text(
-                                      'Total gambar: $_totalFrames',
-                                    ),
-
-                                    Text(
-                                      'Frame terdeteksi: '
-                                      '$_framesDetected',
-                                    ),
-
-                                    Text(
-                                      'Total deteksi wajah: '
-                                      '$_totalDetections',
-                                    ),
-                                  ],
+                                style: TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 18,
                                 ),
                               ),
-                            ),
-
-                            if (_totalDetections > 0) ...[
-                              const SizedBox(height: 12),
-
-                              _buildEmotionResults(),
 
                               const SizedBox(height: 12),
 
-                              _buildGenreSelection(),
+                              Text('Total gambar: $_totalFrames'),
+
+                              Text(
+                                'Frame terdeteksi: '
+                                '$_framesDetected',
+                              ),
+
+                              Text(
+                                'Total deteksi wajah: '
+                                '$_totalDetections',
+                              ),
                             ],
-                          ],
-                        ],
+                          ),
+                        ),
                       ),
-                    )
 
-                  : const Center(
-                      child: Text(
-                        'Kamera belum tersedia',
-                      ),
-                    ),
+                      if (_totalDetections > 0) ...[
+                        const SizedBox(height: 12),
+
+                        _buildEmotionResults(),
+
+                        const SizedBox(height: 12),
+
+                        _buildGenreSelection(),
+                      ],
+                    ],
+                  ],
+                ),
+              )
+              : const Center(child: Text('Kamera belum tersedia')),
     );
   }
 }

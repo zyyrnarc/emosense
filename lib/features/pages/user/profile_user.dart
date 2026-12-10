@@ -46,11 +46,9 @@ class _C {
   static const onSecondary = Color(0xFFFFFFFF);
   static const onSecondaryContainer = Color(0xFF00714D);
   static const tertiary = Color(0xFF784B00);
-  static const tertiaryContainer = Color(0xFF996100);
   static const tertiaryFixed = Color(0xFFFFDDB8);
   static const tertiaryFixedDim = Color(0xFFFFB95F);
   static const error = Color(0xFFBA1A1A);
-  static const errorContainer = Color(0xFFFFDAD6);
   static const white = Color(0xFFFFFFFF);
   static const surfaceContainer = Color(0xFFEAEDFF);
   static const containerLow = Color(0xFFF2F3FF);
@@ -73,7 +71,7 @@ TextStyle _t(
 
 final List<BoxShadow> _shadowSm = [
   BoxShadow(
-    color: Colors.black.withOpacity(0.05),
+    color: Colors.black.withValues(alpha: 0.05),
     blurRadius: 2,
     offset: const Offset(0, 1),
   ),
@@ -117,8 +115,7 @@ class _ProfileTabState extends State<ProfileTab> {
   }
 
   String get _name {
-    final n = AppSettings.instance.displayName;
-    return (n != null && n.isNotEmpty) ? n : widget.user.name;
+    return AuthStore.currentUser?.name ?? widget.user.name;
   }
 
   String get _initial {
@@ -162,8 +159,12 @@ class _ProfileTabState extends State<ProfileTab> {
           ),
     );
     if (ok == true) {
-      await AppSettings.instance.setDisplayName(c.text);
-      _toast('Profil diperbarui');
+      try {
+        await AuthStore.updateProfile(c.text);
+        _toast('Profil tersimpan di server.');
+      } catch (error) {
+        _toast('Gagal menyimpan profil: $error');
+      }
     }
   }
 
@@ -811,7 +812,7 @@ class _ProfileTabState extends State<ProfileTab> {
               height: 48,
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: m.color.withOpacity(0.5),
+                color: m.color.withValues(alpha: 0.5),
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Text(m.emoji, style: const TextStyle(fontSize: 24)),
@@ -904,8 +905,240 @@ class _ProfileTabState extends State<ProfileTab> {
                 color: _C.primary,
                 title: 'Pusat Keamanan & Sandi',
                 desc: 'Ubah sandi dan keamanan akun',
-                // TODO: sambungkan ke endpoint ubah sandi di backend
-                onTap: () => _toast('Pusat keamanan belum tersedia'),
+                onTap: () async {bbbb
+                  final currentPassword = TextEditingController();
+                  final newPassword = TextEditingController();
+                  final confirmPassword = TextEditingController();
+                  final changed = await showDialog<bool>(
+                    context: context,
+                    barrierDismissible: false,
+                    builder: (dialogContext) {
+                      var submitting = false;
+                      var obscureCurrent = true;
+                      var obscureNew = true;
+                      String? error;
+                      return StatefulBuilder(
+                        builder:
+                            (context, setDialogState) => AlertDialog(
+                              title: const Text('Ubah Sandi'),
+                              content: SingleChildScrollView(
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    TextField(
+                                      controller: currentPassword,
+                                      obscureText: obscureCurrent,
+                                      enabled: !submitting,
+                                      decoration: InputDecoration(
+                                        labelText: 'Sandi saat ini',
+                                        suffixIcon: IconButton(
+                                          onPressed:
+                                              () => setDialogState(
+                                                () =>
+                                                    obscureCurrent =
+                                                        !obscureCurrent,
+                                              ),
+                                          icon: Icon(
+                                            obscureCurrent
+                                                ? Icons.visibility_off
+                                                : Icons.visibility,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(height: 12),
+                                    TextField(
+                                      controller: newPassword,
+                                      obscureText: obscureNew,
+                                      enabled: !submitting,
+                                      decoration: InputDecoration(
+                                        labelText: 'Sandi baru',
+                                        helperText: 'Minimal 8 karakter',
+                                        suffixIcon: IconButton(
+                                          onPressed:
+                                              () => setDialogState(
+                                                () => obscureNew = !obscureNew,
+                                              ),
+                                          icon: Icon(
+                                            obscureNew
+                                                ? Icons.visibility_off
+                                                : Icons.visibility,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(height: 12),
+                                    TextField(
+                                      controller: confirmPassword,
+                                      obscureText: obscureNew,
+                                      enabled: !submitting,
+                                      decoration: const InputDecoration(
+                                        labelText: 'Konfirmasi sandi baru',
+                                      ),
+                                      onSubmitted: (_) async {
+                                        if (submitting) return;
+                                        setDialogState(() {
+                                          error = null;
+                                          submitting = true;
+                                        });
+                                        try {
+                                          if (currentPassword.text.isEmpty) {
+                                            throw const AuthApiException(
+                                              'Sandi saat ini wajib diisi.',
+                                            );
+                                          }
+                                          if (newPassword.text.length < 8) {
+                                            throw const AuthApiException(
+                                              'Sandi baru minimal 8 karakter.',
+                                            );
+                                          }
+                                          if (newPassword.text !=
+                                              confirmPassword.text) {
+                                            throw const AuthApiException(
+                                              'Konfirmasi sandi tidak sama.',
+                                            );
+                                          }
+                                          await AuthStore.changePassword(
+                                            currentPassword:
+                                                currentPassword.text,
+                                            newPassword: newPassword.text,
+                                          );
+                                          if (dialogContext.mounted) {
+                                            Navigator.pop(dialogContext, true);
+                                          }
+                                        } on AuthApiException catch (
+                                          authError
+                                        ) {
+                                          if (context.mounted) {
+                                            setDialogState(
+                                              () => error = authError.message,
+                                            );
+                                          }
+                                        } catch (_) {
+                                          if (context.mounted) {
+                                            setDialogState(
+                                              () =>
+                                                  error =
+                                                      'Gagal mengubah sandi. Coba lagi.',
+                                            );
+                                          }
+                                        } finally {
+                                          if (context.mounted) {
+                                            setDialogState(
+                                              () => submitting = false,
+                                            );
+                                          }
+                                        }
+                                      },
+                                    ),
+                                    if (error != null) ...[
+                                      const SizedBox(height: 8),
+                                      Text(
+                                        error!,
+                                        style: const TextStyle(color: _C.error),
+                                      ),
+                                    ],
+                                  ],
+                                ),
+                              ),
+                              actions: [
+                                TextButton(
+                                  onPressed:
+                                      submitting
+                                          ? null
+                                          : () => Navigator.pop(
+                                            dialogContext,
+                                            false,
+                                          ),
+                                  child: const Text('Batal'),
+                                ),
+                                FilledButton(
+                                  onPressed:
+                                      submitting
+                                          ? null
+                                          : () async {
+                                            setDialogState(() {
+                                              error = null;
+                                              submitting = true;
+                                            });
+                                            try {
+                                              if (currentPassword
+                                                  .text
+                                                  .isEmpty) {
+                                                throw const AuthApiException(
+                                                  'Sandi saat ini wajib diisi.',
+                                                );
+                                              }
+                                              if (newPassword.text.length < 8) {
+                                                throw const AuthApiException(
+                                                  'Sandi baru minimal 8 karakter.',
+                                                );
+                                              }
+                                              if (newPassword.text !=
+                                                  confirmPassword.text) {
+                                                throw const AuthApiException(
+                                                  'Konfirmasi sandi tidak sama.',
+                                                );
+                                              }
+                                              await AuthStore.changePassword(
+                                                currentPassword:
+                                                    currentPassword.text,
+                                                newPassword: newPassword.text,
+                                              );
+                                              if (dialogContext.mounted) {
+                                                Navigator.pop(
+                                                  dialogContext,
+                                                  true,
+                                                );
+                                              }
+                                            } on AuthApiException catch (
+                                              authError
+                                            ) {
+                                              if (context.mounted) {
+                                                setDialogState(
+                                                  () =>
+                                                      error = authError.message,
+                                                );
+                                              }
+                                            } catch (_) {
+                                              if (context.mounted) {
+                                                setDialogState(
+                                                  () =>
+                                                      error =
+                                                          'Gagal mengubah sandi. Coba lagi.',
+                                                );
+                                              }
+                                            } finally {
+                                              if (context.mounted) {
+                                                setDialogState(
+                                                  () => submitting = false,
+                                                );
+                                              }
+                                            }
+                                          },
+                                  child:
+                                      submitting
+                                          ? const SizedBox(
+                                            width: 18,
+                                            height: 18,
+                                            child: CircularProgressIndicator(
+                                              strokeWidth: 2,
+                                            ),
+                                          )
+                                          : const Text('Simpan'),
+                                ),
+                              ],
+                            ),
+                      );
+                    },
+                  );
+                  currentPassword.dispose();
+                  newPassword.dispose();
+                  confirmPassword.dispose();
+                  if (changed == true) {
+                    _toast('Sandi berhasil diubah.');
+                  }
+                },
               ),
             ],
           ),
@@ -982,7 +1215,7 @@ class _ProfileTabState extends State<ProfileTab> {
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: _C.secondaryContainer.withOpacity(0.4),
+        color: _C.secondaryContainer.withValues(alpha: 0.4),
         borderRadius: BorderRadius.circular(12),
         boxShadow: _shadowSm,
       ),
@@ -1148,7 +1381,7 @@ class _StickerCollectionPage extends StatelessWidget {
                               height: 64,
                               alignment: Alignment.center,
                               decoration: BoxDecoration(
-                                color: m.color.withOpacity(0.5),
+                                color: m.color.withValues(alpha: 0.5),
                                 borderRadius: BorderRadius.circular(12),
                               ),
                               child: Text(

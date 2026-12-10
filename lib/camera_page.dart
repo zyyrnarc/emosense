@@ -549,23 +549,28 @@ class _CameraPageState extends State<CameraPage> {
               'Pilihan ini digunakan sebagai label preferensi genre.',
             ),
             const SizedBox(height: 12),
-            ...genres.map((genre) {
-              return RadioListTile<String>(
-                contentPadding: EdgeInsets.zero,
-                dense: true,
-                title: Text(genre['label']!),
-                value: genre['name']!,
-                groupValue: selectedGenre,
-                onChanged:
-                    _isSaving || _isSaved
-                        ? null
-                        : (value) {
-                          setState(() {
-                            selectedGenre = value;
-                          });
-                        },
-              );
-            }),
+            RadioGroup<String>(
+              groupValue: selectedGenre,
+              onChanged: (value) {
+                if (_isSaving || _isSaved) {
+                  return;
+                }
+                setState(() {
+                  selectedGenre = value;
+                });
+              },
+              child: Column(
+                children:
+                    genres.map((genre) {
+                      return RadioListTile<String>(
+                        contentPadding: EdgeInsets.zero,
+                        dense: true,
+                        title: Text(genre['label']!),
+                        value: genre['name']!,
+                      );
+                    }).toList(),
+              ),
+            ),
             const SizedBox(height: 12),
             SizedBox(
               width: double.infinity,

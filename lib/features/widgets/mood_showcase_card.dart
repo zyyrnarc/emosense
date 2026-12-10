@@ -30,13 +30,13 @@ class _MoodShowcaseCardState extends State<MoodShowcaseCard> {
             top: -40,
             right: -40,
             child: _GlowBlob(
-                size: 144, color: AppColors.secondaryFixed.withOpacity(0.25)),
+                size: 144, color: AppColors.secondaryFixed.withValues(alpha: 0.25)),
           ),
           Positioned(
             bottom: -32,
             left: -32,
             child: _GlowBlob(
-                size: 128, color: AppColors.primaryFixed.withOpacity(0.30)),
+                size: 128, color: AppColors.primaryFixed.withValues(alpha: 0.30)),
           ),
           Padding(
             padding: const EdgeInsets.all(16),
@@ -101,7 +101,7 @@ class _GlowBlob extends StatelessWidget {
         height: size,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          gradient: RadialGradient(colors: [color, color.withOpacity(0)]),
+          gradient: RadialGradient(colors: [color, color.withValues(alpha: 0)]),
         ),
       ),
     );
@@ -182,7 +182,7 @@ class _MoodPill extends StatelessWidget {
         padding: const EdgeInsets.all(8),
         decoration: BoxDecoration(
           color: selected
-              ? AppColors.secondaryFixed.withOpacity(0.4)
+              ? AppColors.secondaryFixed.withValues(alpha: 0.4)
               : AppColors.surfaceContainerLow,
           borderRadius: BorderRadius.circular(12),
         ),
